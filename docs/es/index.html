@@ -43,16 +43,18 @@ try { if (localStorage.getItem("archivist-theme") === "light") document.document
 
 <header class="hero">
   <div class="env">
-    <div>
+    <div class="cabeza">
       <h1>Todo lo que tenés para leer o mirar.<br>Y dónde quedaste.</h1>
-      <p class="bajada">Una biblioteca, lector y reproductor <span class="sin-corte">auto-alojado</span> para el manga, los cómics, las películas, las series y el anime de tu propio disco.</p>
-      <div class="botones">
-        <a class="btn" href="#instalar">Instalar</a>
-        <a class="enlace" href="https://github.com/legiosai/archivist">El código en GitHub</a>
+      <div>
+        <p class="bajada">Una biblioteca, lector y reproductor <span class="sin-corte">auto-alojado</span> para el manga, los cómics, las películas, las series y el anime de tu propio disco.</p>
+        <div class="botones">
+          <a class="btn" href="#instalar">Instalar</a>
+          <a class="enlace" href="https://github.com/legiosai/archivist">El código en GitHub</a>
+        </div>
       </div>
     </div>
     <figure class="captura">
-      <img src="../img/library.jpg" alt="La biblioteca: el estante de seguir y después todas las obras con su progreso" width="1280" height="800">
+      <div class="marco"><iframe src="../demo/?crop=grid#/todo" title="La biblioteca: el estante de seguir y después todas las obras con su progreso"></iframe></div>
       <figcaption>La biblioteca: primero lo que dejaste por la mitad, después todo, leído o visto.</figcaption>
     </figure>
   </div>
@@ -69,7 +71,7 @@ try { if (localStorage.getItem("archivist-theme") === "light") document.document
       <li><h3>Una API, y MCP para agentes</h3><p>Obras, páginas, fotogramas sueltos, progreso y eventos, con token y especificación OpenAPI. Los agentes tienen un servidor MCP: buscar, mirar una página o un fotograma, guardar dónde vas.</p></li>
       <li><h3>Listo para publicar</h3><p>Detrás de un Cloudflare Tunnel o cualquier proxy inverso: sesiones que se cierran, límite de intentos, registro para fail2ban o CrowdSec. El video queda en casa.</p></li>
     </ul>
-    <figure class="captura"><img src="../img/reader.jpg" alt="El lector con dos páginas de manga, de derecha a izquierda" width="1280" height="800" loading="lazy"></figure>
+    <figure class="captura"><div class="marco"><iframe src="../demo/#/r/manga/akira/v04" title="El lector con dos páginas de manga, de derecha a izquierda" loading="lazy"></iframe></div></figure>
   </div>
 </section>
 

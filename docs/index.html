@@ -55,16 +55,18 @@
 
 <header class="hero">
   <div class="env">
-    <div>
+    <div class="cabeza">
       <h1>Everything you own to read or watch.<br>And where you stopped.</h1>
-      <p class="bajada">A <span class="sin-corte">self-hosted</span> library, reader and player for the manga, comics, films, series and anime on your own disk.</p>
-      <div class="botones">
-        <a class="btn" href="#install">Install</a>
-        <a class="enlace" href="https://github.com/legiosai/archivist">Source on GitHub</a>
+      <div>
+        <p class="bajada">A <span class="sin-corte">self-hosted</span> library, reader and player for the manga, comics, films, series and anime on your own disk.</p>
+        <div class="botones">
+          <a class="btn" href="#install">Install</a>
+          <a class="enlace" href="https://github.com/legiosai/archivist">Source on GitHub</a>
+        </div>
       </div>
     </div>
     <figure class="captura">
-      <img src="img/library.jpg" alt="The library: a continue shelf, then every work with its progress" width="1280" height="800">
+      <div class="marco"><iframe src="demo/?crop=grid#/todo" title="The library: a continue shelf, then every work with its progress"></iframe></div>
       <figcaption>The library: what you left halfway first, then everything, read or watched.</figcaption>
     </figure>
   </div>
@@ -81,7 +83,7 @@
       <li><h3>An API, and MCP for agents</h3><p>Works, pages, single frames, progress and events, with a token and an OpenAPI spec. Agents get an MCP server: search, look at a page or a frame, save where you are.</p></li>
       <li><h3>Safe to publish</h3><p>Behind a Cloudflare Tunnel or any reverse proxy: revocable sessions, a limit on wrong tokens, a log for fail2ban or CrowdSec. Video stays home.</p></li>
     </ul>
-    <figure class="captura"><img src="img/reader.jpg" alt="The reader showing two manga pages, right to left" width="1280" height="800" loading="lazy"></figure>
+    <figure class="captura"><div class="marco"><iframe src="demo/#/r/manga/akira/v04" title="The reader showing two manga pages, right to left" loading="lazy"></iframe></div></figure>
   </div>
 </section>
 
