@@ -180,3 +180,10 @@ npm test
 npm run typecheck
 npm run dev            # the UI with hot reload, against a server on :8780
 ```
+
+The landing page in `docs/` shows the app itself with a demo library (`docs/demo/`): the app's
+stylesheet copied as it is, a library that is data, and the app's markup written by hand in
+`demo.js`, with no server and no build. After a change to `web/src/styles.css`,
+`node scripts/demo-styles.mjs` copies it again and names the classes that went away and the demo
+still writes. The markup is not generated: when a page of the app changes, `demo.js` is changed to
+match. Covers of your own for the demo go in [`docs/demo/covers/`](docs/demo/covers/README.md).

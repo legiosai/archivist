@@ -150,3 +150,11 @@ npm test
 npm run typecheck
 npm run dev            # la interfaz con recarga, contra un servidor en :8780
 ```
+
+La página de `docs/` muestra la app misma con una biblioteca de muestra (`docs/demo/`): la hoja de
+estilos de la app copiada tal cual, una biblioteca que son datos, y el marcado de la app escrito a
+mano en `demo.js`, sin servidor y sin build. Después de un cambio en `web/src/styles.css`,
+`node scripts/demo-styles.mjs` la copia de nuevo y nombra las clases que ya no están y la demo
+todavía escribe. El marcado no se genera: cuando cambia una página de la app, se cambia `demo.js`
+para que coincida. Las portadas propias para la demo van en
+[`docs/demo/covers/`](docs/demo/covers/README.md) (en inglés).
