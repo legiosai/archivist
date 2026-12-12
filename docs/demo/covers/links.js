@@ -10,7 +10,7 @@ export default {
   "casablanca": { from: "Wikipedia", src: "https://upload.wikimedia.org/wikipedia/commons/b/b3/CasablancaPoster-Gold.jpg" },
   "stalker": { from: "Wikipedia", src: "https://upload.wikimedia.org/wikipedia/en/d/d4/Stalker_poster.jpg" },
   "rashomon": { from: "Wikipedia", src: "https://upload.wikimedia.org/wikipedia/commons/6/61/Rashomon_poster.jpg" },
-  "dark": { from: "TVmaze", src: "https://static.tvmaze.com/uploads/images/original_untouched/504/1262352.jpg" },
+  "dark": { from: "TVmaze", src: "https://static.tvmaze.com/uploads/images/original_untouched/149/373721.jpg" },
   "twin-peaks": { from: "TVmaze", src: "https://static.tvmaze.com/uploads/images/original_untouched/397/992910.jpg" },
   "the-wire": { from: "TVmaze", src: "https://static.tvmaze.com/uploads/images/original_untouched/504/1260189.jpg" },
   "severance": { from: "TVmaze", src: "https://static.tvmaze.com/uploads/images/original_untouched/548/1371406.jpg" },
