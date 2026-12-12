@@ -1,0 +1,54 @@
+/* What the demo adds to the app's stylesheet (app.css, the app's own, copied as it is): the fonts,
+   pictures that are drawn instead of fetched, and how it sits inside the landing. */
+
+@font-face { font-family: "Inter Variable"; src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2-variations"); font-style: normal; font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Fraunces Variable"; src: url("../fonts/fraunces-latin-opsz-normal.woff2") format("woff2-variations"); font-style: normal; font-weight: 100 900; font-display: swap; }
+
+.sprite { position: absolute; }
+
+/* A drawn picture sits where the app puts an image, and moves as one does. */
+svg.drawn { display: block; width: 100%; height: 100%; }
+.card-art svg.drawn, .resume-art > svg.drawn, .unit .thumb svg.drawn { transition: transform 0.6s var(--ease); }
+.wcard:hover .card-art svg.drawn, .resume-card:hover .resume-art > svg.drawn { transform: scale(1.05); }
+.unit:hover .thumb svg.drawn { transform: scale(1.04); }
+.resume-card.pages .resume-art > svg.page { position: relative; z-index: 1; width: auto; aspect-ratio: 7 / 10; }   /* the page whole, over its cover out of focus */
+.stage svg.page { width: auto; height: 100%; max-width: 100%; aspect-ratio: 7 / 10; }
+.stage svg.page.half { max-width: 50%; }
+.player > svg.frame { position: absolute; inset: 0; }
+
+/* A cover from a file (covers/) fills the places a drawn one does. */
+.stage-cover, .work-cover { overflow: hidden; }
+.stage-cover img, .work-cover img, .stage-blur img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.resume-card.pages .resume-art .resume-blur img { position: static; object-fit: cover; }
+.resume-card.pages .resume-art { grid-template-rows: minmax(0, 1fr); }   /* on a "Seguir" card the cover shows whole, as a page does */
+.resume-card.pages .resume-art > img { width: auto; max-width: 100%; }
+/* The kind stays readable over any cover, a white one too. */
+.card-art .badge { background: rgba(9, 9, 12, 0.78); }
+
+/* Nothing rises or fades in on a landing: the shelf is there. */
+*, *::before, *::after { animation: none !important; }
+
+/* What the app has and the demo does not: it stays where it is and does nothing. */
+[data-off] { cursor: default; }
+
+/* Inside the landing: no scrollbar, and the page's scroll is taken only after a click in here. */
+html.embedded { overflow: hidden; scrollbar-width: none; }
+html.embedded::-webkit-scrollbar { display: none; }
+html.embedded.held { overflow-y: auto; }
+
+/* The landing's opening shot of the catalog (?crop=grid): the kinds and the covers, six to a row. */
+.crop-grid[data-view="todo"] .top-wrap, .crop-grid[data-view="todo"] .page-head, .crop-grid[data-view="todo"] .tabbar { display: none; }
+.crop-grid[data-view="todo"] .toolbar.compact { margin-top: 12px; }
+@media (min-width: 900px) {
+  .crop-grid[data-view="todo"] .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 18px; }
+}
+/* Where the frame is narrow the kinds keep one row, so a whole row of covers shows; on a phone, three to a row. */
+@media (max-width: 899px) {
+  .crop-grid[data-view="todo"] .selects { display: none; }
+}
+@media (max-width: 640px) {
+  .crop-grid[data-view="todo"] .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 10px; }
+}
+
+/* Without scripts there is no demo: a capture of the app in its place. */
+.still { display: block; width: 100%; height: 100vh; object-fit: cover; object-position: left top; }
