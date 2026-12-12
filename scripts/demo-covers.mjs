@@ -9,7 +9,7 @@ import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { works } from "../docs/demo/library.js";
 
-const FOLDER = "docs/demo/covers", OWN = ["manifest.js", "README.md"];
+const FOLDER = "docs/demo/covers", OWN = ["manifest.js", "links.js", "README.md"];
 const KINDS = [".webp", ".jpg", ".jpeg"];                       // when a work has two files, the first of these is used
 const folder = join(dirname(fileURLToPath(import.meta.url)), "..", FOLDER);
 const slugs = new Set(works.map((work) => work.id.split("/")[1]));
