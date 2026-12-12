@@ -30,7 +30,7 @@ export const works = [
   { id: "film/stalker", title: "Stalker", year: 1979, by: ["Andrei Tarkovsky"], pal: ["#4d5233", "#d3c08f", PAPER], shape: "sun", face: "sans", film: 9660, top: true },
   { id: "film/rashomon", title: "Rashomon", year: 1950, by: ["Akira Kurosawa"], pal: ["#86b3cf", "#1b2a49", "#14203a"], shape: "bars", face: "serif", film: 5280 },
   // series
-  { id: "series/dark", title: "Dark", year: 2017, by: ["Baran bo Odar", "Jantje Friese"], pal: ["#d9a441", "#17150f", "#17150f"], shape: "rings", face: "sans", seasons: [10, 8, 8], len: 3072, done: 5, now: [5, 1900, 2] },
+  { id: "series/breaking-bad", title: "Breaking Bad", year: 2008, by: ["Vince Gilligan"], pal: ["#d8bf5f", "#24533a", "#14251b"], shape: "squares", face: "sans", lines: ["Breaking", "Bad"], seasons: [7, 13, 13, 13, 16], len: 2820, done: 5, now: [5, 1900, 2] },
   { id: "series/twin-peaks", title: "Twin Peaks", year: 1990, by: ["David Lynch", "Mark Frost"], pal: ["#d7cfbf", "#35506b", "#1d2c3c"], shape: "squares", face: "serif", lines: ["Twin", "Peaks"], seasons: [8, 22], len: 2820 },
   { id: "series/the-wire", title: "The Wire", year: 2002, by: ["David Simon"], pal: ["#18181a", "#d9a441", PAPER], shape: "stripes", face: "caps", lines: ["The", "Wire"], seasons: [13, 12, 12, 13, 10], len: 3480, top: true },
   { id: "series/severance", title: "Severance", year: 2022, by: ["Dan Erickson"], pal: ["#d58b8f", "#56284a", "#3a1a31"], shape: "grid", face: "sans", seasons: [9, 10], len: 3000 },

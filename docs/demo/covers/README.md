@@ -43,7 +43,7 @@ The folder is published with the landing: a file here is served at `/demo/covers
 | Film | Casablanca | `casablanca` |
 | Film | Stalker | `stalker` |
 | Film | Rashomon | `rashomon` |
-| Series | Dark | `dark` |
+| Series | Breaking Bad | `breaking-bad` |
 | Series | Twin Peaks | `twin-peaks` |
 | Series | The Wire | `the-wire` |
 | Series | Severance | `severance` |
