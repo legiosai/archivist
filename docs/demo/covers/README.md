@@ -1,7 +1,15 @@
 # Covers for the demo
 
-The landing's demo draws every cover from data (`../library.js`): a title, a small line, three
-colors and a shape. A work shows a file instead when this folder has one named by its slug.
+Each work of the landing's demo shows its own cover, linked from another site: anime and manga
+from AniList (where archivist itself looks them up), series from TVmaze, books and comics from
+Open Library, films from Wikipedia. The links are in `links.js`; the pictures are not in this
+repository, they load from those sites, and the landing names the four under the shelf. TVmaze's
+licence asks for that link back.
+
+Under the links, every cover is also drawn from data (`../library.js`): a title, a small line,
+three colors and a shape. The drawing shows when a work has no link or its link does not load.
+
+A file in this folder named by a work's slug takes the place of its link.
 
 Copy the file in:
 
@@ -12,8 +20,9 @@ and run, from the repository's root:
     node scripts/demo-covers.mjs
 
 It rewrites `manifest.js` from the files that are here. The demo asks only for the files the
-manifest names, so a work without a file keeps its drawing and nothing is requested for it. Run
-it again after removing or renaming a file.
+manifest names, so a work without a file keeps its link and nothing is requested from this folder
+for it. Run it again after removing or renaming a file. To change a link or drop it, edit
+`links.js`.
 
 - **Format:** `.jpg` or `.webp`. When a work has both, the `.webp` is used.
 - **Shape:** 2:3, upright. Any other shape is cropped around its middle.

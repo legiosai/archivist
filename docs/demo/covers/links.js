@@ -1,0 +1,43 @@
+// The works' own covers, linked, not copied: anime and manga from AniList (where archivist itself
+// looks them up), series from TVmaze, books and comics from Open Library, films from Wikipedia.
+// The pictures load from those sites; the landing names them under the shelf. A file of your own
+// in this folder takes the place of a link, and a link that does not load gives its place back to
+// the drawing.
+export default {
+  "blade-runner": { from: "Wikipedia", src: "https://upload.wikimedia.org/wikipedia/en/9/9f/Blade_Runner_%281982_poster%29.png" },
+  "alien": { from: "Wikipedia", src: "https://upload.wikimedia.org/wikipedia/en/c/c3/Alien_movie_poster.jpg" },
+  "metropolis": { from: "Wikipedia", src: "https://upload.wikimedia.org/wikipedia/en/9/97/Metropolis_%28German_three-sheet_poster%29.jpg" },
+  "casablanca": { from: "Wikipedia", src: "https://upload.wikimedia.org/wikipedia/commons/b/b3/CasablancaPoster-Gold.jpg" },
+  "stalker": { from: "Wikipedia", src: "https://upload.wikimedia.org/wikipedia/en/d/d4/Stalker_poster.jpg" },
+  "rashomon": { from: "Wikipedia", src: "https://upload.wikimedia.org/wikipedia/commons/6/61/Rashomon_poster.jpg" },
+  "dark": { from: "TVmaze", src: "https://static.tvmaze.com/uploads/images/original_untouched/504/1262352.jpg" },
+  "twin-peaks": { from: "TVmaze", src: "https://static.tvmaze.com/uploads/images/original_untouched/397/992910.jpg" },
+  "the-wire": { from: "TVmaze", src: "https://static.tvmaze.com/uploads/images/original_untouched/504/1260189.jpg" },
+  "severance": { from: "TVmaze", src: "https://static.tvmaze.com/uploads/images/original_untouched/548/1371406.jpg" },
+  "chernobyl": { from: "TVmaze", src: "https://static.tvmaze.com/uploads/images/original_untouched/193/482599.jpg" },
+  "mr-robot": { from: "TVmaze", src: "https://static.tvmaze.com/uploads/images/original_untouched/211/528026.jpg" },
+  "cowboy-bebop": { from: "AniList", src: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1-GCsPm7waJ4kS.png" },
+  "neon-genesis-evangelion": { from: "AniList", src: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx30-AI1zr74Dh4ye.jpg" },
+  "serial-experiments-lain": { from: "AniList", src: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx339-xF2wp1NQuQ4r.png" },
+  "samurai-champloo": { from: "AniList", src: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx205-7tHVFu6dPBm9.png" },
+  "mushishi": { from: "AniList", src: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx457-l6cTtNgI9Bi6.png" },
+  "planetes": { from: "AniList", src: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx329-4xwXdazRA7Ph.png" },
+  "akira": { from: "AniList", src: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30664-JJq9tosQvlpW.jpg" },
+  "berserk": { from: "AniList", src: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30002-Cul4OeN7bYtn.jpg" },
+  "blame": { from: "AniList", src: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30149-YetcNrfacNVj.jpg" },
+  "monster": { from: "AniList", src: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30001-Knby7l1jevE7.jpg" },
+  "nausicaa": { from: "AniList", src: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30651-xLufeLnDPqpn.jpg" },
+  "vagabond": { from: "AniList", src: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30656-9mW113O7rDnA.png" },
+  "watchmen": { from: "Open Library", src: "https://covers.openlibrary.org/b/id/7774899-L.jpg" },
+  "maus": { from: "Open Library", src: "https://covers.openlibrary.org/b/id/10210168-L.jpg" },
+  "the-sandman": { from: "Open Library", src: "https://covers.openlibrary.org/b/id/7508162-L.jpg" },
+  "el-eternauta": { from: "Open Library", src: "https://covers.openlibrary.org/b/id/13143413-L.jpg" },
+  "persepolis": { from: "Open Library", src: "https://covers.openlibrary.org/b/id/12648921-L.jpg" },
+  "saga": { from: "Open Library", src: "https://covers.openlibrary.org/b/id/12679639-L.jpg" },
+  "dune": { from: "Open Library", src: "https://covers.openlibrary.org/b/id/11481354-L.jpg" },
+  "neuromancer": { from: "Open Library", src: "https://covers.openlibrary.org/b/id/283860-L.jpg" },
+  "ficciones": { from: "Open Library", src: "https://covers.openlibrary.org/b/id/10832290-L.jpg" },
+  "rayuela": { from: "Open Library", src: "https://covers.openlibrary.org/b/id/1047466-L.jpg" },
+  "frankenstein": { from: "Open Library", src: "https://covers.openlibrary.org/b/id/12356249-L.jpg" },
+  "solaris": { from: "Open Library", src: "https://covers.openlibrary.org/b/id/12313764-L.jpg" },
+};

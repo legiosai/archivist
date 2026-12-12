@@ -156,5 +156,6 @@ estilos de la app copiada tal cual, una biblioteca que son datos, y el marcado d
 mano en `demo.js`, sin servidor y sin build. Después de un cambio en `web/src/styles.css`,
 `node scripts/demo-styles.mjs` la copia de nuevo y nombra las clases que ya no están y la demo
 todavía escribe. El marcado no se genera: cuando cambia una página de la app, se cambia `demo.js`
-para que coincida. Las portadas propias para la demo van en
-[`docs/demo/covers/`](docs/demo/covers/README.md) (en inglés).
+para que coincida. Las portadas de la demo son las de cada obra, enlazadas desde AniList, TVmaze, Open Library y
+Wikipedia (`docs/demo/covers/links.js`); un archivo propio en
+[`docs/demo/covers/`](docs/demo/covers/README.md) (en inglés) ocupa el lugar del enlace.

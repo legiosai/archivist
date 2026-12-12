@@ -4,6 +4,7 @@
 // #/, #/todo, #/w/…, #/r/…, #/v/…. What is read or watched here is remembered until the page
 // is loaded again. When a page of the app changes its markup, this file is changed to match.
 import files from "./covers/manifest.js";
+import links from "./covers/links.js";
 import { COMIC_PAGES, FRAME_COUNT, TEXT_PAGES, comicTone, frameColors, sprite } from "./drawings.js";
 import { profile, works as library } from "./library.js";
 
@@ -67,8 +68,9 @@ const works = library.map((w) => {
   else units = w.vols.map((total, i) => ({ key: `v${two(i + 1)}`, label: `Tomo ${i + 1}`, volume: i + 1, total }));
   units.forEach((u, i) => { if (i < (w.done ?? 0)) u.progress = { position: u.total, total: u.total, finished: true, at: 60 - (w.seen ?? 40) }; });
   if (w.now) { const u = units[w.now[0]]; u.progress = { position: w.now[1], total: u.total, finished: false, at: 100 - w.now[2] }; }
-  // Its cover: a file of its own if covers/ has one for its slug; if not, the drawing.
-  const image = w.image ?? (files[slug] ? `covers/${files[slug]}` : null);
+  // Its cover: a file of its own if covers/ has one for its slug, else the work's own cover, linked
+  // (covers/links.js); with neither, or when the link does not load, the drawing.
+  const image = w.image ?? (files[slug] ? `covers/${files[slug]}` : links[slug]?.src ?? null);
   return { ...w, type, slug, video, image, unitList: units, frame: frameColors(w.pal), tone: comicTone(w.pal) };
 });
 const byId = Object.fromEntries(works.map((w) => [w.id, w]));
@@ -83,7 +85,7 @@ const save = (u, position) => { u.progress = { position, total: u.total, finishe
 // --- pictures
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7);
 const cover = (w) => (w.image
-  ? `<img src="${esc(w.image)}" alt="" loading="lazy" decoding="async" data-cover="${w.id}">`
+  ? `<img src="${esc(w.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-cover="${w.id}">`
   : `<svg class="drawn" viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#c-${w.slug}"/></svg>`);
 const page = (w, u, n, cls = "") => {
   const id = w.type === "book" ? `tx-${n === 1 ? 0 : 1 + ((n + hash(w.slug)) % (TEXT_PAGES - 1))}` : `pg-${(n * 5 + hash(w.slug + u.key)) % COMIC_PAGES}`;
@@ -425,7 +427,7 @@ root.addEventListener("click", (e) => {
   else if (d.skip) seek(playing.now + Number(d.skip));
   else if ("scrub" in d) { const box = el.getBoundingClientRect(); seek(((e.clientX - box.left) / box.width) * playing.u.total); }
 });
-// A cover file that does not load gives its place back to the drawing.
+// A cover, a file or a link, that does not load gives its place back to the drawing.
 root.addEventListener("error", (e) => {
   const w = byId[e.target.dataset?.cover];
   if (w?.image) { w.image = null; render(); }
