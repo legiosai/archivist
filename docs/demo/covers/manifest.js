@@ -3,4 +3,5 @@
 export default {
   "hokusai-manga": "hokusai-manga.webp",
   "little-nemo": "little-nemo.webp",
+  "pepper-carrot": "pepper-carrot.webp",
 };

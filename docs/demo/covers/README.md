@@ -11,9 +11,8 @@ three colors and a shape. The drawing shows when a work has no link or its link 
 
 A file in this folder named by a work's slug takes the place of its link.
 
-The works in the public domain bring their own pages (`../pages/`), and their covers are files
-here, cut from the same scans and credited with them: `hokusai-manga.webp` (The Met) and
-`little-nemo.webp` (the Internet Archive).
+The works with pages of their own (`../pages/`) have their covers here as files, cut from the
+same pages and credited in the same `CREDITS.md`; the table below marks them.
 
 Copy the file in:
 
@@ -34,7 +33,7 @@ for it. Run it again after removing or renaming a file. To change a link or drop
   largest a cover is shown is 230 × 345 px, on the work's page and on top of the home.
 - **Where it shows:** the tile, the work's page with its volumes, and the "Seguir" card. The title
   under the tile, the progress line and the kind stay as they are. Pages and frames stay drawn,
-  except the pages of a work in the public domain (`../pages/`).
+  except the pages in `../pages/`.
 
 The folder is published with the landing: a file here is served at `/demo/covers/<file>`.
 
@@ -74,6 +73,7 @@ The folder is published with the landing: a file here is served at `/demo/covers
 | Comic | Persepolis | `persepolis` |
 | Comic | Saga | `saga` |
 | Comic | Little Nemo in Slumberland | `little-nemo` (a file) |
+| Comic | Pepper&Carrot | `pepper-carrot` (a file) |
 | Book | Dune | `dune` |
 | Book | Neuromancer | `neuromancer` |
 | Book | Ficciones | `ficciones` |
