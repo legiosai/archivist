@@ -4,9 +4,10 @@
 Art and story by David Revoy, https://www.peppercarrot.com. The demo has it in two editions, each
 with the credits the episode gives it:
 
-- **English:** translation by Craig Maloney and Martin Disch.
+- **English:** translation by Craig Maloney and Martin Disch; contribution by GunChleoc.
   https://www.peppercarrot.com/en/webcomic/ep31_The-Fight.html
-- **Spanish:** translation by Juanjo Faico, proofreading by R J Quiralta.
+- **Spanish:** translation by Juanjo Faico, proofreading by R J Quiralta; contribution by Andrej
+  Ficko and Hồ Nhựt Châu.
   https://www.peppercarrot.com/es/webcomic/ep31_The-Fight.html
 
 Beta readers of the episode: Arlo James Barnes, Craig Maloney, Martin Disch, Nicolas Artance,
