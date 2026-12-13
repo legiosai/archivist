@@ -62,6 +62,7 @@ export const works = [
   { id: "comic/el-eternauta", title: "El Eternauta", year: 1957, by: ["Héctor G. Oesterheld", "Francisco Solano López"], line: "Oesterheld · Solano López", pal: ["#1d4a57", "#e3c458", PAPER], shape: "bars", face: "sans", lines: ["El", "Eternauta"], reading: "ltr", vols: [352], top: true },
   { id: "comic/persepolis", title: "Persepolis", year: 2000, by: ["Marjane Satrapi"], line: "Satrapi", pal: ["#e9e2d2", "#c4432c", "#1a1a1a"], shape: "dots", face: "serif", reading: "ltr", vols: [76, 88, 96, 100] },
   { id: "comic/saga", title: "Saga", year: 2012, by: ["Brian K. Vaughan", "Fiona Staples"], line: "Vaughan · Staples", pal: ["#b4365f", "#f1d7a8", "#f8eede"], shape: "quarters", face: "sans", reading: "ltr", vols: run(11, (i) => 152 + ((i * 7) % 17)) },
+  { id: "comic/little-nemo", title: "Little Nemo in Slumberland", year: 1905, by: ["Winsor McCay"], line: "McCay", pal: ["#2f5f9e", "#e3c458", PAPER], shape: "moon", face: "serif", lines: ["Little Nemo", "in Slumberland"], reading: "ltr", vols: [12], scans: true },
   // books
   { id: "book/dune", title: "Dune", year: 1965, by: ["Frank Herbert"], line: "Herbert", pal: ["#56284a", "#d98f96", "#f4e7dc"], shape: "stripes", face: "serif", reading: "ltr", vols: [612], now: [0, 211, 6] },
   { id: "book/neuromancer", title: "Neuromancer", year: 1984, by: ["William Gibson"], line: "Gibson", pal: ["#17181a", "#9fc9b3", "#9fc9b3"], shape: "grid", face: "caps", reading: "ltr", vols: [271], top: true },

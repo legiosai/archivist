@@ -22,4 +22,5 @@ number (`v12/`). Its cover goes in `../covers/` as for any work.
 - **Spreads:** the reader shows pages 1–2, 3–4 and on side by side, the first of each pair on the
   right for a manga. A spread is two files, its right page first.
 
-Now: `hokusai-manga/` (volume 12, from The Met).
+Now: `hokusai-manga/` (volume 12, from The Met) and `little-nemo/` (the Sundays of 1905, from
+the Internet Archive).

@@ -2,4 +2,5 @@
 // that are here: run it after adding or removing one, and do not edit this by hand.
 export default {
   "hokusai-manga": "hokusai-manga.webp",
+  "little-nemo": "little-nemo.webp",
 };

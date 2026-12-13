@@ -12,7 +12,8 @@ three colors and a shape. The drawing shows when a work has no link or its link 
 A file in this folder named by a work's slug takes the place of its link.
 
 The works in the public domain bring their own pages (`../pages/`), and their covers are files
-here, cut from the same scans and credited with them: `hokusai-manga.webp` (The Met).
+here, cut from the same scans and credited with them: `hokusai-manga.webp` (The Met) and
+`little-nemo.webp` (the Internet Archive).
 
 Copy the file in:
 
@@ -72,6 +73,7 @@ The folder is published with the landing: a file here is served at `/demo/covers
 | Comic | El Eternauta | `el-eternauta` |
 | Comic | Persepolis | `persepolis` |
 | Comic | Saga | `saga` |
+| Comic | Little Nemo in Slumberland | `little-nemo` (a file) |
 | Book | Dune | `dune` |
 | Book | Neuromancer | `neuromancer` |
 | Book | Ficciones | `ficciones` |
