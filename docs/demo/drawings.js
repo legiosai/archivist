@@ -1,7 +1,7 @@
 // The demo's pictures, drawn as SVG symbols: a cover for each work, placeholder pages and plain
 // frames. Nothing here copies a published cover, page or still. A cover is the title set in
 // type, a small line and one plain shape in two colors; a page is panels and lines; a frame is
-// two or three flat shapes. A work in the public domain brings its own pages (library.js scans,
+// two or three flat shapes. A work whose pages may be shared brings its own (library.js scans,
 // in pages/): the reader shows those files, and its cover is still drawn here for when its own
 // does not load.
 

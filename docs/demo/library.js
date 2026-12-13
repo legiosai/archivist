@@ -1,7 +1,7 @@
 // The demo's library: every work is data. A cover is drawn from the title, the small line under
 // it (who made it, or the year), three colors and a shape; none of it is a work's published art.
 // A work whose slug has a file in covers/ shows that file instead (see covers/README.md). Pages
-// are drawn too, except the pages of a work in the public domain, which are files (pages/).
+// are drawn too, except those of a work whose pages may be shared, which are files (pages/).
 //
 //   id       kind/slug, as in the app
 //   by       who made it, for the work's page
@@ -13,9 +13,12 @@
 //   top      the title above the shape instead of under it
 //   film     its length in seconds;  seasons + len: episodes per season and a usual length;
 //   vols     pages per volume
-//   first    the number of its first volume, when the library starts at a later one
-//   scans    its pages are files, pages/<slug>/v01/01.webp and on (v12/ for a first volume 12),
-//            scanned from a copy in the public domain (see pages/README.md); vols counts them
+//   first    the number of its first volume or episode, when the library starts at a later one
+//   unit     what one of its volumes is called when it is not a tomo: { es: "Episodio", en: "Episode" }
+//   scans    its pages are files, pages/<slug>/v01/01.webp and on (v31/ for a first episode 31),
+//            from a source that lets them be shared (see pages/README.md); vols counts them
+//   editions the languages its pages come in, a folder each (v31/es/01.webp); the first unless
+//            the demo's address asks for another, as the English landing does with ?lang=en
 //   done     how many of its volumes or episodes are finished, from the first
 //   seen     how long ago the last of them was (a higher number is longer ago)
 //   now      left halfway: [which unit, the page or the second, its place among the latest]
