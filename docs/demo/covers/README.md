@@ -66,6 +66,7 @@ The folder is published with the landing: a file here is served at `/demo/covers
 | Manga | Nausicaä | `nausicaa` |
 | Manga | Vagabond | `vagabond` |
 | Manga | Hokusai Manga | `hokusai-manga` (a file) |
+| Manga | Hyakki Gadan | `hyakki-gadan` (a file) |
 | Comic | Watchmen | `watchmen` |
 | Comic | Maus | `maus` |
 | Comic | The Sandman | `the-sandman` |

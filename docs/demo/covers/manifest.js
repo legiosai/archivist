@@ -2,6 +2,7 @@
 // that are here: run it after adding or removing one, and do not edit this by hand.
 export default {
   "hokusai-manga": "hokusai-manga.webp",
+  "hyakki-gadan": "hyakki-gadan.webp",
   "little-nemo": "little-nemo.webp",
   "pepper-carrot": "pepper-carrot.webp",
 };
