@@ -1,6 +1,7 @@
 // The demo's library: every work is data. A cover is drawn from the title, the small line under
 // it (who made it, or the year), three colors and a shape; none of it is a work's published art.
-// A work whose slug has a file in covers/ shows that file instead (see covers/README.md).
+// A work whose slug has a file in covers/ shows that file instead (see covers/README.md). Pages
+// are drawn too, except those of a work whose pages may be shared, which are files (pages/).
 //
 //   id       kind/slug, as in the app
 //   by       who made it, for the work's page
@@ -12,6 +13,12 @@
 //   top      the title above the shape instead of under it
 //   film     its length in seconds;  seasons + len: episodes per season and a usual length;
 //   vols     pages per volume
+//   first    the number of its first volume or episode, when the library starts at a later one
+//   unit     what one of its volumes is called when it is not a tomo: { es: "Episodio", en: "Episode" }
+//   scans    its pages are files, pages/<slug>/v01/01.webp and on (v31/ for a first episode 31),
+//            from a source that lets them be shared (see pages/README.md); vols counts them
+//   editions the languages its pages come in, a folder each (v31/es/01.webp); the first unless
+//            the demo's address asks for another, as the English landing does with ?lang=en
 //   done     how many of its volumes or episodes are finished, from the first
 //   seen     how long ago the last of them was (a higher number is longer ago)
 //   now      left halfway: [which unit, the page or the second, its place among the latest]
@@ -50,6 +57,7 @@ export const works = [
   { id: "manga/monster", title: "Monster", year: 1994, by: ["Naoki Urasawa"], line: "Urasawa", pal: ["#7a2f3a", "#e9c7b0", "#f4e7dc"], shape: "window", face: "serif", reading: "rtl", vols: run(18, (i) => 208 + ((i * 13) % 29)), done: 18, seen: 10 },
   { id: "manga/nausicaa", title: "Nausicaä", year: 1982, by: ["Hayao Miyazaki"], line: "Miyazaki", pal: ["#24463a", "#c9d98f", PAPER], shape: "rings", face: "serif", reading: "rtl", vols: run(7, (i) => 136 + ((i * 19) % 43)) },
   { id: "manga/vagabond", title: "Vagabond", year: 1998, by: ["Takehiko Inoue"], line: "Inoue", pal: ["#e0d6c0", "#8a3324", "#1a1a1a"], shape: "arch", face: "serif", reading: "rtl", vols: run(37, (i) => 212 + ((i * 11) % 31)) },
+  { id: "manga/hyakki-gadan", title: "Hyakki Gadan", year: 1889, by: ["Kawanabe Kyōsai"], line: "Kyōsai", pal: ["#c9a56b", "#b8402e", "#1a1a1a"], shape: "orbit", face: "serif", lines: ["Hyakki", "Gadan"], reading: "rtl", vols: [16], scans: true },
   // comics
   { id: "comic/watchmen", title: "Watchmen", year: 1986, by: ["Alan Moore", "Dave Gibbons"], line: "Moore · Gibbons", pal: ["#1b2a49", "#8db7d2", PAPER], shape: "diag", face: "sans", reading: "ltr", vols: run(12, (i) => 28 + ((i * 5) % 7)), done: 6, now: [6, 12, 3] },
   { id: "comic/maus", title: "Maus", year: 1980, by: ["Art Spiegelman"], line: "Spiegelman", pal: ["#9a9b8a", "#2a2b26", "#161713"], shape: "squares", face: "sans", reading: "ltr", vols: [160, 136], done: 2, seen: 16 },
@@ -57,6 +65,7 @@ export const works = [
   { id: "comic/el-eternauta", title: "El Eternauta", year: 1957, by: ["Héctor G. Oesterheld", "Francisco Solano López"], line: "Oesterheld · Solano López", pal: ["#1d4a57", "#e3c458", PAPER], shape: "bars", face: "sans", lines: ["El", "Eternauta"], reading: "ltr", vols: [352], top: true },
   { id: "comic/persepolis", title: "Persepolis", year: 2000, by: ["Marjane Satrapi"], line: "Satrapi", pal: ["#e9e2d2", "#c4432c", "#1a1a1a"], shape: "dots", face: "serif", reading: "ltr", vols: [76, 88, 96, 100] },
   { id: "comic/saga", title: "Saga", year: 2012, by: ["Brian K. Vaughan", "Fiona Staples"], line: "Vaughan · Staples", pal: ["#b4365f", "#f1d7a8", "#f8eede"], shape: "quarters", face: "sans", reading: "ltr", vols: run(11, (i) => 152 + ((i * 7) % 17)) },
+  { id: "comic/pepper-carrot", title: "Pepper&Carrot", year: 2019, by: ["David Revoy"], line: "Revoy", pal: ["#2a1f4f", "#f08a3c", PAPER], shape: "sun", face: "sans", lines: ["Pepper", "&Carrot"], reading: "ltr", vols: [7], first: 31, unit: { es: "Episodio", en: "Episode" }, scans: true, editions: ["es", "en"] },
   // books
   { id: "book/dune", title: "Dune", year: 1965, by: ["Frank Herbert"], line: "Herbert", pal: ["#56284a", "#d98f96", "#f4e7dc"], shape: "stripes", face: "serif", reading: "ltr", vols: [612], now: [0, 211, 6] },
   { id: "book/neuromancer", title: "Neuromancer", year: 1984, by: ["William Gibson"], line: "Gibson", pal: ["#17181a", "#9fc9b3", "#9fc9b3"], shape: "grid", face: "caps", reading: "ltr", vols: [271], top: true },

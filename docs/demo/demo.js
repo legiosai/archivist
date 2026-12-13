@@ -15,6 +15,8 @@ const embedded = window !== window.parent;                           // in a fra
 const go = (hash) => (embedded ? location.replace(hash) : location.assign(hash));
 const crop = new URLSearchParams(location.search).get("crop");       // the landing's opening shot: ?crop=grid
 if (crop) html.classList.add(`crop-${crop}`);
+const lang = new URLSearchParams(location.search).get("lang");       // the edition of a work in two languages: ?lang=en
+const editionOf = (w) => (w.editions ? (w.editions.includes(lang) ? lang : w.editions[0]) : null);   // else its first
 document.body.insertAdjacentHTML("afterbegin", sprite(library));
 
 const TYPE_LABEL = { film: "Película", series: "Serie", anime: "Anime", manga: "Manga", comic: "Cómic", book: "Libro" };
@@ -65,13 +67,17 @@ const works = library.map((w) => {
   if (w.film) units = [{ key: "film", label: "Película", total: w.film }];
   else if (w.seasons) units = w.seasons.flatMap((count, s) => Array.from({ length: count }, (_, e) => (
     { key: `s${two(s + 1)}e${two(e + 1)}`, label: `T${s + 1} · E${e + 1}`, season: s + 1, episode: e + 1, total: w.len + (((s * 7 + (e + 1) * 13) % 5) - 2) * 37 })));
-  else units = w.vols.map((total, i) => ({ key: `v${two(i + 1)}`, label: `Tomo ${i + 1}`, volume: i + 1, total }));
+  else {
+    const first = w.first ?? 1;      // the number of the first volume there is
+    const name = w.unit ? w.unit[editionOf(w)] ?? w.unit.es : "Tomo";      // or of the first episode, for a work told in episodes
+    units = w.vols.map((total, i) => ({ key: `v${two(first + i)}`, label: `${name} ${first + i}`, volume: first + i, total }));
+  }
   units.forEach((u, i) => { if (i < (w.done ?? 0)) u.progress = { position: u.total, total: u.total, finished: true, at: 60 - (w.seen ?? 40) }; });
   if (w.now) { const u = units[w.now[0]]; u.progress = { position: w.now[1], total: u.total, finished: false, at: 100 - w.now[2] }; }
   // Its cover: a file of its own if covers/ has one for its slug, else the work's own cover, linked
   // (covers/links.js); with neither, or when the link does not load, the drawing.
   const image = w.image ?? (files[slug] ? `covers/${files[slug]}` : links[slug]?.src ?? null);
-  return { ...w, type, slug, video, image, unitList: units, frame: frameColors(w.pal), tone: comicTone(w.pal) };
+  return { ...w, type, slug, video, image, edition: editionOf(w), unitList: units, frame: frameColors(w.pal), tone: comicTone(w.pal) };
 });
 const byId = Object.fromEntries(works.map((w) => [w.id, w]));
 const finished = (w) => w.unitList.filter((u) => u.progress?.finished).length;
@@ -87,7 +93,11 @@ const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7
 const cover = (w) => (w.image
   ? `<img src="${esc(w.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-cover="${w.id}">`
   : `<svg class="drawn" viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#c-${w.slug}"/></svg>`);
+// A page of a work whose pages may be shared is its own file (pages/), in the edition asked for,
+// shown as the app shows a page; every other work's page is drawn.
+const pageFile = (w, u, n) => `pages/${w.slug}/${u.key}/${w.edition ? `${w.edition}/` : ""}${two(n)}.webp`;
 const page = (w, u, n, cls = "") => {
+  if (w.scans) return `<img src="${pageFile(w, u, n)}" alt="Página ${n}"${cls ? ` class="${cls}"` : ""}>`;
   const id = w.type === "book" ? `tx-${n === 1 ? 0 : 1 + ((n + hash(w.slug)) % (TEXT_PAGES - 1))}` : `pg-${(n * 5 + hash(w.slug + u.key)) % COMIC_PAGES}`;
   return `<svg class="drawn page${cls ? ` ${cls}` : ""}" viewBox="0 0 210 300" role="img" aria-label="Página ${n}"${w.type === "comic" ? ` style="--t:${w.tone}"` : ""}><use href="#${id}"/></svg>`;
 };
@@ -96,10 +106,12 @@ const frame = (w, u, shift = 0) => {
   return `<svg class="drawn frame" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="--a:${w.frame[0]};--b:${w.frame[1]};--c:${w.frame[2]}"><use href="#fr-${i}"/></svg>`;
 };
 
+// What its volumes are called in a count: tomos, or the work's own word for them (library.js unit).
+const unitWord = (w, count) => { const word = (w.unit?.es ?? "Tomo").toLowerCase(); return count === 1 ? word : `${word}s`; };
 const unitsLabel = (w) => {
   const count = w.unitList.length;
   if (w.video) return w.type === "film" ? (count === 1 ? "película" : `${count} archivos`) : `${count} ${count === 1 ? "episodio" : "episodios"}`;
-  return `${count} ${count === 1 ? "tomo" : "tomos"}`;
+  return `${count} ${unitWord(w, count)}`;
 };
 const whereText = (w, u) => {
   if (u.progress.finished) return "Terminaste esta parte";
@@ -233,7 +245,7 @@ function workPage(w) {
   const pages = single && !video && started ? next.progress : null;
   const share = (read / count) * 100;
   const runtime = video ? Math.round((w.film ?? w.len) / 60) : 0;
-  const unitsWord = video ? (w.type === "film" ? (count === 1 ? "archivo" : "archivos") : count === 1 ? "episodio" : "episodios") : count === 1 ? "tomo" : "tomos";
+  const unitsWord = video ? (w.type === "film" ? (count === 1 ? "archivo" : "archivos") : count === 1 ? "episodio" : "episodios") : unitWord(w, count);
   const progress = pages
     ? `<div class="progress-line"><div class="spread"><span>Página ${pages.position} de ${pages.total}</span><span>${Math.round(pct(pages))} %</span></div><div class="bar"><div style="width:${pct(pages)}%"></div></div></div>`
     : `<div class="progress-line"><div class="spread"><span>${read} de ${count} ${video ? "vistos" : "leídos"}</span><span>${Math.round(share)} %</span></div><div class="bar"><div style="width:${share}%"></div></div></div>`;
@@ -264,7 +276,7 @@ function workPage(w) {
 </section>
 <main class="work-body">
   ${seasons.length > 1 ? `<div class="tabs season-tabs" role="tablist">${seasons.map((s) => `<button role="tab" aria-selected="${s === season}" class="${s === season ? "on" : ""}" data-season="${s}" data-keep="season-${s}">Temporada ${s}</button>`).join("")}</div>` : ""}
-  ${seasons.length <= 1 && !single ? `<h2>${video ? "Episodios" : "Tomos"}</h2>` : ""}
+  ${seasons.length <= 1 && !single ? `<h2>${video ? "Episodios" : `${w.unit?.es ?? "Tomo"}s`}</h2>` : ""}
   ${single ? "" : `<ul class="units ${video ? "episodes" : "volumes"}">${units.map((u, i) => `<li><a class="unit ${next.key === u.key ? "current" : ""}" href="${open(w, u)}" style="--i:${i}">
     <div class="thumb">${video ? frame(w, u) : cover(w)}${video ? "" : `<span class="num">${u.volume}</span>`}${u.progress?.finished ? `<span class="done-badge" title="Terminado">${icon("check")}</span>` : ""}<span class="play"><span>${icon(video ? "play" : "book")}</span></span>${u.progress && !u.progress.finished ? `<div class="bar"><div style="width:${pct(u.progress)}%"></div></div>` : ""}</div>
     <div class="meta"><span>${u.label}</span><span>${where(u)}</span></div>
@@ -279,12 +291,19 @@ const pagesOf = (r) => { const { pages } = spread(r); return (r.w.reading === "r
 const countOf = (r) => { const { last } = spread(r); return `${last > r.page ? `${r.page}–${last}` : r.page} <span class="faint">/ ${r.u.total}</span>`; };
 const fillOf = (r) => `${((r.page - 1) / Math.max(1, r.u.total - 1)) * 100}%`;
 const nextVolume = (r) => (r.page + spread(r).step > r.u.total ? r.w.unitList[r.w.unitList.indexOf(r.u) + 1] : undefined);
+// Pages that are files load ahead, as in the app, so a turn does not wait for them.
+const ahead = (r) => {
+  if (!r.w.scans) return;
+  const { step } = spread(r);
+  for (let n = r.page + step; n <= Math.min(r.u.total, r.page + step * 3); n++) new Image().src = pageFile(r.w, r.u, n);
+};
 function reader(w, u, asked) {
   if (reading?.u !== u) {
     const saved = u.progress && !u.progress.finished ? u.progress.position : 1;
     reading = { w, u, page: Math.min(u.total, Math.max(1, Number(asked.get("p")) || saved)), double: innerWidth >= 560 && innerWidth > innerHeight * 1.15 };     // two pages where two fit
   }
   const r = reading, rtl = w.reading === "rtl", next = nextVolume(r);
+  ahead(r);
   return `<div class="reader">
   <div class="reader-bar">
     <a class="back" href="#/w/${w.id}" title="Volver a la obra">${icon("back")}<span>${esc(w.title)}</span></a>
@@ -307,6 +326,7 @@ function paintReader() {
   const r = reading, input = root.querySelector(".reader-foot input");
   if (!input || Boolean(nextVolume(r)) !== Boolean(root.querySelector(".reader-foot .btn"))) return render();     // the way to the next volume comes or goes
   root.querySelector(".stage").innerHTML = pagesOf(r);
+  ahead(r);
   root.querySelector(".page-count").innerHTML = countOf(r);
   root.querySelector(".reader-progress div").style.width = `${(spread(r).last / r.u.total) * 100}%`;
   input.style.setProperty("--fill", fillOf(r));

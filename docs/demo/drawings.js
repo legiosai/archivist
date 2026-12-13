@@ -1,7 +1,9 @@
 // The demo's pictures, drawn as SVG symbols: a cover for each work, placeholder pages and plain
 // frames. Nothing here copies a published cover, page or still. A cover is the title set in
 // type, a small line and one plain shape in two colors; a page is panels and lines; a frame is
-// two or three flat shapes.
+// two or three flat shapes. A work whose pages may be shared brings its own (library.js scans,
+// in pages/): the reader shows those files, and its cover is still drawn here for when its own
+// does not load.
 
 const W = 200, H = 300;                                   // a cover, 2:3
 const SERIF = "'Fraunces Variable', Georgia, serif";

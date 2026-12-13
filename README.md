@@ -188,4 +188,7 @@ stylesheet copied as it is, a library that is data, and the app's markup written
 still writes. The markup is not generated: when a page of the app changes, `demo.js` is changed to
 match. The demo's covers are the works' own, linked from AniList, TVmaze, Open Library and Wikipedia
 (`docs/demo/covers/links.js`); a file of your own in [`docs/demo/covers/`](docs/demo/covers/README.md)
-takes the place of a link.
+takes the place of a link. Pages are drawn, except those of two works that may be shared, episode
+31 of Pepper&Carrot in the landing's reader (CC BY 4.0, in English and Spanish) and Kyōsai's
+Hyakki Gadan (public domain). They are files in [`docs/demo/pages/`](docs/demo/pages/README.md),
+each with its source.
