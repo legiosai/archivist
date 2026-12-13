@@ -65,7 +65,6 @@ The folder is published with the landing: a file here is served at `/demo/covers
 | Manga | Monster | `monster` |
 | Manga | Nausicaä | `nausicaa` |
 | Manga | Vagabond | `vagabond` |
-| Manga | Hokusai Manga | `hokusai-manga` (a file) |
 | Manga | Hyakki Gadan | `hyakki-gadan` (a file) |
 | Comic | Watchmen | `watchmen` |
 | Comic | Maus | `maus` |
@@ -73,7 +72,6 @@ The folder is published with the landing: a file here is served at `/demo/covers
 | Comic | El Eternauta | `el-eternauta` |
 | Comic | Persepolis | `persepolis` |
 | Comic | Saga | `saga` |
-| Comic | Little Nemo in Slumberland | `little-nemo` (a file) |
 | Comic | Pepper&Carrot | `pepper-carrot` (a file) |
 | Book | Dune | `dune` |
 | Book | Neuromancer | `neuromancer` |

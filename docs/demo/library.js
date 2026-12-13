@@ -57,7 +57,6 @@ export const works = [
   { id: "manga/monster", title: "Monster", year: 1994, by: ["Naoki Urasawa"], line: "Urasawa", pal: ["#7a2f3a", "#e9c7b0", "#f4e7dc"], shape: "window", face: "serif", reading: "rtl", vols: run(18, (i) => 208 + ((i * 13) % 29)), done: 18, seen: 10 },
   { id: "manga/nausicaa", title: "Nausicaä", year: 1982, by: ["Hayao Miyazaki"], line: "Miyazaki", pal: ["#24463a", "#c9d98f", PAPER], shape: "rings", face: "serif", reading: "rtl", vols: run(7, (i) => 136 + ((i * 19) % 43)) },
   { id: "manga/vagabond", title: "Vagabond", year: 1998, by: ["Takehiko Inoue"], line: "Inoue", pal: ["#e0d6c0", "#8a3324", "#1a1a1a"], shape: "arch", face: "serif", reading: "rtl", vols: run(37, (i) => 212 + ((i * 11) % 31)) },
-  { id: "manga/hokusai-manga", title: "Hokusai Manga", year: 1814, by: ["Katsushika Hokusai"], line: "Hokusai", pal: ["#8ea2ae", "#efe6d3", "#1a1a1a"], shape: "waves", face: "serif", lines: ["Hokusai", "Manga"], reading: "rtl", vols: [16], first: 12, scans: true },
   { id: "manga/hyakki-gadan", title: "Hyakki Gadan", year: 1889, by: ["Kawanabe Kyōsai"], line: "Kyōsai", pal: ["#c9a56b", "#b8402e", "#1a1a1a"], shape: "orbit", face: "serif", lines: ["Hyakki", "Gadan"], reading: "rtl", vols: [16], scans: true },
   // comics
   { id: "comic/watchmen", title: "Watchmen", year: 1986, by: ["Alan Moore", "Dave Gibbons"], line: "Moore · Gibbons", pal: ["#1b2a49", "#8db7d2", PAPER], shape: "diag", face: "sans", reading: "ltr", vols: run(12, (i) => 28 + ((i * 5) % 7)), done: 6, now: [6, 12, 3] },
@@ -66,7 +65,6 @@ export const works = [
   { id: "comic/el-eternauta", title: "El Eternauta", year: 1957, by: ["Héctor G. Oesterheld", "Francisco Solano López"], line: "Oesterheld · Solano López", pal: ["#1d4a57", "#e3c458", PAPER], shape: "bars", face: "sans", lines: ["El", "Eternauta"], reading: "ltr", vols: [352], top: true },
   { id: "comic/persepolis", title: "Persepolis", year: 2000, by: ["Marjane Satrapi"], line: "Satrapi", pal: ["#e9e2d2", "#c4432c", "#1a1a1a"], shape: "dots", face: "serif", reading: "ltr", vols: [76, 88, 96, 100] },
   { id: "comic/saga", title: "Saga", year: 2012, by: ["Brian K. Vaughan", "Fiona Staples"], line: "Vaughan · Staples", pal: ["#b4365f", "#f1d7a8", "#f8eede"], shape: "quarters", face: "sans", reading: "ltr", vols: run(11, (i) => 152 + ((i * 7) % 17)) },
-  { id: "comic/little-nemo", title: "Little Nemo in Slumberland", year: 1905, by: ["Winsor McCay"], line: "McCay", pal: ["#2f5f9e", "#e3c458", PAPER], shape: "moon", face: "serif", lines: ["Little Nemo", "in Slumberland"], reading: "ltr", vols: [12], scans: true },
   { id: "comic/pepper-carrot", title: "Pepper&Carrot", year: 2019, by: ["David Revoy"], line: "Revoy", pal: ["#2a1f4f", "#f08a3c", PAPER], shape: "sun", face: "sans", lines: ["Pepper", "&Carrot"], reading: "ltr", vols: [7], first: 31, unit: { es: "Episodio", en: "Episode" }, scans: true, editions: ["es", "en"] },
   // books
   { id: "book/dune", title: "Dune", year: 1965, by: ["Frank Herbert"], line: "Herbert", pal: ["#56284a", "#d98f96", "#f4e7dc"], shape: "stripes", face: "serif", reading: "ltr", vols: [612], now: [0, 211, 6] },

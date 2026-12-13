@@ -28,7 +28,5 @@ the first unless its address asks for another, and the English landing asks for 
 
 Here now:
 
-- `hokusai-manga/`: volume 12, from The Met (public domain).
-- `little-nemo/`: the Sundays of 1905, from the Internet Archive (public domain).
 - `pepper-carrot/`: episode 31, in Spanish and English, from peppercarrot.com (CC BY 4.0).
 - `hyakki-gadan/`: Kyōsai's book of demons, from The Met (public domain).
