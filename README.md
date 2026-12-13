@@ -192,3 +192,7 @@ takes the place of a link. Pages are drawn, except those of two works that may b
 31 of Pepper&Carrot in the landing's reader (CC BY 4.0, in English and Spanish) and Kyōsai's
 Hyakki Gadan (public domain). They are files in [`docs/demo/pages/`](docs/demo/pages/README.md),
 each with its source.
+
+`node scripts/og.mjs` draws the share images (`docs/img/og.png` and `docs/img/og-es.png`) with
+headless Chrome, from each landing's headline and the demo's shelf with its drawn covers. Run it
+again when a headline or the shelf changes.

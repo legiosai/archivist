@@ -163,3 +163,7 @@ son dibujos, salvo las de dos obras que se pueden compartir, el episodio 31 de P
 muestra el lector de la página (CC BY 4.0, en inglés y en castellano) y el Hyakki Gadan de Kyōsai
 (dominio público). Son archivos en [`docs/demo/pages/`](docs/demo/pages/README.md) (en inglés),
 cada uno con su fuente.
+
+`node scripts/og.mjs` dibuja las imágenes para compartir (`docs/img/og.png` y `docs/img/og-es.png`)
+con Chrome sin ventana, a partir del título de cada página y del estante de la demo con sus portadas
+dibujadas. Hay que correrlo de nuevo cuando cambia un título o el estante.
