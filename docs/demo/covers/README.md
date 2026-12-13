@@ -11,6 +11,9 @@ three colors and a shape. The drawing shows when a work has no link or its link 
 
 A file in this folder named by a work's slug takes the place of its link.
 
+The works in the public domain bring their own pages (`../pages/`), and their covers are files
+here, cut from the same scans and credited with them: `hokusai-manga.webp` (The Met).
+
 Copy the file in:
 
     docs/demo/covers/akira.jpg
@@ -29,7 +32,8 @@ for it. Run it again after removing or renaming a file. To change a link or drop
 - **Size:** 480 × 720 px. A tile of the shelf is 157 × 236 px, so 314 × 472 on a 2x screen; the
   largest a cover is shown is 230 × 345 px, on the work's page and on top of the home.
 - **Where it shows:** the tile, the work's page with its volumes, and the "Seguir" card. The title
-  under the tile, the progress line and the kind stay as they are. Pages and frames stay drawn.
+  under the tile, the progress line and the kind stay as they are. Pages and frames stay drawn,
+  except the pages of a work in the public domain (`../pages/`).
 
 The folder is published with the landing: a file here is served at `/demo/covers/<file>`.
 
@@ -61,6 +65,7 @@ The folder is published with the landing: a file here is served at `/demo/covers
 | Manga | Monster | `monster` |
 | Manga | Nausicaä | `nausicaa` |
 | Manga | Vagabond | `vagabond` |
+| Manga | Hokusai Manga | `hokusai-manga` (a file) |
 | Comic | Watchmen | `watchmen` |
 | Comic | Maus | `maus` |
 | Comic | The Sandman | `the-sandman` |

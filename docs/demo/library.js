@@ -54,6 +54,7 @@ export const works = [
   { id: "manga/monster", title: "Monster", year: 1994, by: ["Naoki Urasawa"], line: "Urasawa", pal: ["#7a2f3a", "#e9c7b0", "#f4e7dc"], shape: "window", face: "serif", reading: "rtl", vols: run(18, (i) => 208 + ((i * 13) % 29)), done: 18, seen: 10 },
   { id: "manga/nausicaa", title: "Nausicaä", year: 1982, by: ["Hayao Miyazaki"], line: "Miyazaki", pal: ["#24463a", "#c9d98f", PAPER], shape: "rings", face: "serif", reading: "rtl", vols: run(7, (i) => 136 + ((i * 19) % 43)) },
   { id: "manga/vagabond", title: "Vagabond", year: 1998, by: ["Takehiko Inoue"], line: "Inoue", pal: ["#e0d6c0", "#8a3324", "#1a1a1a"], shape: "arch", face: "serif", reading: "rtl", vols: run(37, (i) => 212 + ((i * 11) % 31)) },
+  { id: "manga/hokusai-manga", title: "Hokusai Manga", year: 1814, by: ["Katsushika Hokusai"], line: "Hokusai", pal: ["#8ea2ae", "#efe6d3", "#1a1a1a"], shape: "waves", face: "serif", lines: ["Hokusai", "Manga"], reading: "rtl", vols: [16], first: 12, scans: true },
   // comics
   { id: "comic/watchmen", title: "Watchmen", year: 1986, by: ["Alan Moore", "Dave Gibbons"], line: "Moore · Gibbons", pal: ["#1b2a49", "#8db7d2", PAPER], shape: "diag", face: "sans", reading: "ltr", vols: run(12, (i) => 28 + ((i * 5) % 7)), done: 6, now: [6, 12, 3] },
   { id: "comic/maus", title: "Maus", year: 1980, by: ["Art Spiegelman"], line: "Spiegelman", pal: ["#9a9b8a", "#2a2b26", "#161713"], shape: "squares", face: "sans", reading: "ltr", vols: [160, 136], done: 2, seen: 16 },
