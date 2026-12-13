@@ -159,6 +159,7 @@ todavía escribe. El marcado no se genera: cuando cambia una página de la app, 
 para que coincida. Las portadas de la demo son las de cada obra, enlazadas desde AniList, TVmaze, Open Library y
 Wikipedia (`docs/demo/covers/links.js`); un archivo propio en
 [`docs/demo/covers/`](docs/demo/covers/README.md) (en inglés) ocupa el lugar del enlace. Las páginas
-son dibujos, salvo las de dos obras de dominio público, el Hokusai Manga que muestra el lector de la
-página y Little Nemo, que son archivos en [`docs/demo/pages/`](docs/demo/pages/README.md) (en
-inglés), cada uno con su fuente.
+son dibujos, salvo las de dos obras que se pueden compartir, el episodio 31 de Pepper&Carrot que
+muestra el lector de la página (CC BY 4.0, en inglés y en castellano) y el Hyakki Gadan de Kyōsai
+(dominio público). Son archivos en [`docs/demo/pages/`](docs/demo/pages/README.md) (en inglés),
+cada uno con su fuente.
