@@ -276,7 +276,7 @@ function workPage(w) {
 </section>
 <main class="work-body">
   ${seasons.length > 1 ? `<div class="tabs season-tabs" role="tablist">${seasons.map((s) => `<button role="tab" aria-selected="${s === season}" class="${s === season ? "on" : ""}" data-season="${s}" data-keep="season-${s}">Temporada ${s}</button>`).join("")}</div>` : ""}
-  ${seasons.length <= 1 && !single ? `<h2>${video ? "Episodios" : "Tomos"}</h2>` : ""}
+  ${seasons.length <= 1 && !single ? `<h2>${video ? "Episodios" : `${w.unit?.es ?? "Tomo"}s`}</h2>` : ""}
   ${single ? "" : `<ul class="units ${video ? "episodes" : "volumes"}">${units.map((u, i) => `<li><a class="unit ${next.key === u.key ? "current" : ""}" href="${open(w, u)}" style="--i:${i}">
     <div class="thumb">${video ? frame(w, u) : cover(w)}${video ? "" : `<span class="num">${u.volume}</span>`}${u.progress?.finished ? `<span class="done-badge" title="Terminado">${icon("check")}</span>` : ""}<span class="play"><span>${icon(video ? "play" : "book")}</span></span>${u.progress && !u.progress.finished ? `<div class="bar"><div style="width:${pct(u.progress)}%"></div></div>` : ""}</div>
     <div class="meta"><span>${u.label}</span><span>${where(u)}</span></div>
