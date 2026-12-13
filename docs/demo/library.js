@@ -1,6 +1,7 @@
 // The demo's library: every work is data. A cover is drawn from the title, the small line under
 // it (who made it, or the year), three colors and a shape; none of it is a work's published art.
-// A work whose slug has a file in covers/ shows that file instead (see covers/README.md).
+// A work whose slug has a file in covers/ shows that file instead (see covers/README.md). Pages
+// are drawn too, except the pages of a work in the public domain, which are files (pages/).
 //
 //   id       kind/slug, as in the app
 //   by       who made it, for the work's page
@@ -12,6 +13,9 @@
 //   top      the title above the shape instead of under it
 //   film     its length in seconds;  seasons + len: episodes per season and a usual length;
 //   vols     pages per volume
+//   first    the number of its first volume, when the library starts at a later one
+//   scans    its pages are files, pages/<slug>/v01/01.webp and on (v12/ for a first volume 12),
+//            scanned from a copy in the public domain (see pages/README.md); vols counts them
 //   done     how many of its volumes or episodes are finished, from the first
 //   seen     how long ago the last of them was (a higher number is longer ago)
 //   now      left halfway: [which unit, the page or the second, its place among the latest]

@@ -65,7 +65,10 @@ const works = library.map((w) => {
   if (w.film) units = [{ key: "film", label: "Película", total: w.film }];
   else if (w.seasons) units = w.seasons.flatMap((count, s) => Array.from({ length: count }, (_, e) => (
     { key: `s${two(s + 1)}e${two(e + 1)}`, label: `T${s + 1} · E${e + 1}`, season: s + 1, episode: e + 1, total: w.len + (((s * 7 + (e + 1) * 13) % 5) - 2) * 37 })));
-  else units = w.vols.map((total, i) => ({ key: `v${two(i + 1)}`, label: `Tomo ${i + 1}`, volume: i + 1, total }));
+  else {
+    const first = w.first ?? 1;      // the number of the first volume there is
+    units = w.vols.map((total, i) => ({ key: `v${two(first + i)}`, label: `Tomo ${first + i}`, volume: first + i, total }));
+  }
   units.forEach((u, i) => { if (i < (w.done ?? 0)) u.progress = { position: u.total, total: u.total, finished: true, at: 60 - (w.seen ?? 40) }; });
   if (w.now) { const u = units[w.now[0]]; u.progress = { position: w.now[1], total: u.total, finished: false, at: 100 - w.now[2] }; }
   // Its cover: a file of its own if covers/ has one for its slug, else the work's own cover, linked
@@ -87,7 +90,11 @@ const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7
 const cover = (w) => (w.image
   ? `<img src="${esc(w.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-cover="${w.id}">`
   : `<svg class="drawn" viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#c-${w.slug}"/></svg>`);
+// A page of a work in the public domain is its own file (pages/), shown as the app shows a page;
+// every other work's page is drawn.
+const pageFile = (w, u, n) => `pages/${w.slug}/${u.key}/${two(n)}.webp`;
 const page = (w, u, n, cls = "") => {
+  if (w.scans) return `<img src="${pageFile(w, u, n)}" alt="Página ${n}"${cls ? ` class="${cls}"` : ""}>`;
   const id = w.type === "book" ? `tx-${n === 1 ? 0 : 1 + ((n + hash(w.slug)) % (TEXT_PAGES - 1))}` : `pg-${(n * 5 + hash(w.slug + u.key)) % COMIC_PAGES}`;
   return `<svg class="drawn page${cls ? ` ${cls}` : ""}" viewBox="0 0 210 300" role="img" aria-label="Página ${n}"${w.type === "comic" ? ` style="--t:${w.tone}"` : ""}><use href="#${id}"/></svg>`;
 };
@@ -279,12 +286,19 @@ const pagesOf = (r) => { const { pages } = spread(r); return (r.w.reading === "r
 const countOf = (r) => { const { last } = spread(r); return `${last > r.page ? `${r.page}–${last}` : r.page} <span class="faint">/ ${r.u.total}</span>`; };
 const fillOf = (r) => `${((r.page - 1) / Math.max(1, r.u.total - 1)) * 100}%`;
 const nextVolume = (r) => (r.page + spread(r).step > r.u.total ? r.w.unitList[r.w.unitList.indexOf(r.u) + 1] : undefined);
+// Pages that are files load ahead, as in the app, so a turn does not wait for them.
+const ahead = (r) => {
+  if (!r.w.scans) return;
+  const { step } = spread(r);
+  for (let n = r.page + step; n <= Math.min(r.u.total, r.page + step * 3); n++) new Image().src = pageFile(r.w, r.u, n);
+};
 function reader(w, u, asked) {
   if (reading?.u !== u) {
     const saved = u.progress && !u.progress.finished ? u.progress.position : 1;
     reading = { w, u, page: Math.min(u.total, Math.max(1, Number(asked.get("p")) || saved)), double: innerWidth >= 560 && innerWidth > innerHeight * 1.15 };     // two pages where two fit
   }
   const r = reading, rtl = w.reading === "rtl", next = nextVolume(r);
+  ahead(r);
   return `<div class="reader">
   <div class="reader-bar">
     <a class="back" href="#/w/${w.id}" title="Volver a la obra">${icon("back")}<span>${esc(w.title)}</span></a>
@@ -307,6 +321,7 @@ function paintReader() {
   const r = reading, input = root.querySelector(".reader-foot input");
   if (!input || Boolean(nextVolume(r)) !== Boolean(root.querySelector(".reader-foot .btn"))) return render();     // the way to the next volume comes or goes
   root.querySelector(".stage").innerHTML = pagesOf(r);
+  ahead(r);
   root.querySelector(".page-count").innerHTML = countOf(r);
   root.querySelector(".reader-progress div").style.width = `${(spread(r).last / r.u.total) * 100}%`;
   input.style.setProperty("--fill", fillOf(r));
