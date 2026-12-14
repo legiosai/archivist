@@ -33,7 +33,7 @@ Your own machine, in Docker or from source with Node 22 or newer, `ffmpeg` and `
 
 ## Main pages
 
-- [archivist](https://archivist.legios.com.ar/): what it does, what it will never do and how to install it, with a live demo of the app
+- [archivist](https://archivist.legios.com.ar/): what it does, what it will never do, how to install it and the questions people ask, with a live demo of the app
 - [archivist, en castellano](https://archivist.legios.com.ar/es/): the same page in Spanish
 - [API](https://archivist.legios.com.ar/api.md): works, units, pages, single frames, progress, events and resumable uploads, and the MCP server for agents
 - [README](https://github.com/legiosai/archivist/blob/main/README.md): every setting, the library on disk, phones and publishing it on the internet

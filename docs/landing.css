@@ -90,6 +90,9 @@ section .marco { height: auto; aspect-ratio: 16 / 10; } /* the reader, with room
 .reglas li:last-child { border-bottom: 1px solid var(--line); }
 .reglas strong { color: var(--ink); font-weight: 600; }
 .reglas span { color: var(--text-2); }
+/* The questions are rows like the rules: the question, a heading, on the line of its answer. */
+.reglas h3 { line-height: inherit; }
+.reglas p { color: var(--text-2); }
 .dos { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: var(--gap); align-items: start; } /* the docker lines are the long ones */
 .dos h3, .disco h3 { margin-bottom: 10px; }
 .dos p { margin-top: 12px; color: var(--text-2); font-size: 14.5px; }
