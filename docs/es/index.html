@@ -25,18 +25,37 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "archivist",
-  "description": "Una biblioteca, lector y reproductor auto-alojado para el manga, los cómics, las películas, las series y el anime de tu propio disco. Recuerda la página y el minuto, y tiene una API para tus herramientas.",
-  "url": "https://archivist.legios.com.ar/es/",
-  "inLanguage": "es",
-  "applicationCategory": "MultimediaApplication",
-  "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-  "license": "https://github.com/legiosai/archivist/blob/main/LICENSE",
-  "sameAs": "https://github.com/legiosai/archivist",
-  "image": "https://archivist.legios.com.ar/img/og-es.png",
-  "publisher": { "@type": "Organization", "@id": "https://legios.com.ar/#organization", "name": "Legios", "url": "https://legios.com.ar/", "sameAs": ["https://github.com/legiosai"] }
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "archivist",
+      "description": "Una biblioteca, lector y reproductor auto-alojado para el manga, los cómics, las películas, las series y el anime de tu propio disco. Recuerda la página y el minuto, y tiene una API para tus herramientas.",
+      "url": "https://archivist.legios.com.ar/es/",
+      "inLanguage": "es",
+      "applicationCategory": "MultimediaApplication",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "license": "https://github.com/legiosai/archivist/blob/main/LICENSE",
+      "sameAs": "https://github.com/legiosai/archivist",
+      "image": "https://archivist.legios.com.ar/img/og-es.png",
+      "publisher": { "@type": "Organization", "@id": "https://legios.com.ar/#organization", "name": "Legios", "url": "https://legios.com.ar/", "sameAs": ["https://github.com/legiosai"] }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://archivist.legios.com.ar/es/#faq",
+      "url": "https://archivist.legios.com.ar/es/",
+      "inLanguage": "es",
+      "mainEntity": [
+        { "@type": "Question", "name": "¿Hay un lector auto-alojado de manga, cómics y video que se acuerde dónde quedé?", "acceptedAnswer": { "@type": "Answer", "text": "archivist es una biblioteca, lector y reproductor auto-alojado para el manga, los cómics, las películas, las series y el anime de tu propio disco, y recuerda la página y el minuto donde quedaste. Lo que dejaste por la mitad aparece primero, en un solo estante de «seguir», sea para leer o para mirar." } },
+        { "@type": "Question", "name": "¿En qué se diferencia archivist de Komga, Kavita o Jellyfin?", "acceptedAnswer": { "@type": "Answer", "text": "archivist lee y reproduce en la misma biblioteca; Komga y Kavita están hechos para leer y Jellyfin, para video. El manga y el anime de una misma historia son una sola obra, con un solo lugar para seguir. Además tiene una API y un servidor MCP para tus herramientas, y la interfaz está en castellano." } },
+        { "@type": "Question", "name": "¿Cada persona de la casa puede tener su propio progreso?", "acceptedAnswer": { "@type": "Answer", "text": "Sí, archivist tiene un perfil para cada persona de la casa, que se elige al entrar, como en un servicio de streaming. Cada perfil tiene su avatar, su «seguir» y su catálogo para el celular." } },
+        { "@type": "Question", "name": "¿La aplicación está en castellano?", "acceptedAnswer": { "@type": "Answer", "text": "Sí, la interfaz de archivist está en castellano. La documentación de la API está en inglés, y el README tiene su versión en castellano, el LEEME." } },
+        { "@type": "Question", "name": "¿Qué necesito para correr archivist?", "acceptedAnswer": { "@type": "Answer", "text": "archivist corre en tu propia máquina, con Docker o desde el código con Node 22 o más nuevo, ffmpeg y poppler-utils. Le indicás la carpeta donde están tus archivos, escucha en el puerto 8780 y lo abrís desde el navegador, en tu red." } },
+        { "@type": "Question", "name": "¿archivist manda mis archivos o lo que leo a algún lado?", "acceptedAnswer": { "@type": "Answer", "text": "archivist no tiene cuenta, nube ni telemetría, y tal como viene no sale nada de tu servidor. Si activás las portadas y los datos, el servidor manda el título y el año de la obra a TMDB o a AniList. Si activás el asistente de lectura, cada pregunta va al modelo que elegiste con el título de la obra y el texto de la página en pantalla y de las dos anteriores." } },
+        { "@type": "Question", "name": "¿archivist es gratis?", "acceptedAnswer": { "@type": "Answer", "text": "Sí, archivist es gratis y de código abierto, con licencia MIT. Lo hace Legios, un pequeño estudio de software de Rosario, Argentina, que hace herramientas open source, fundado por Sol Soletti y Valentín Torassa Colombero." } }
+      ]
+    }
+  ]
 }
 </script>
 <link rel="preload" href="../fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -139,6 +158,21 @@ ARCHIVIST_TOKEN=… npm start</pre>
   video/&lt;obra&gt;/S01E01.mkv … + work.yaml     una serie o un anime
   pages/&lt;obra&gt;/tomo-01.cbz … + work.yaml    un manga o un cómic</pre>
     </div>
+  </div>
+</section>
+
+<section id="preguntas">
+  <div class="env">
+    <h2>Preguntas</h2>
+    <ul class="reglas">
+      <li><h3>¿Hay un lector auto-alojado de manga, cómics y video que se acuerde dónde quedé?</h3> <p>archivist es una biblioteca, lector y reproductor auto-alojado para el manga, los cómics, las películas, las series y el anime de tu propio disco, y recuerda la página y el minuto donde quedaste. Lo que dejaste por la mitad aparece primero, en un solo estante de «seguir», sea para leer o para mirar.</p></li>
+      <li><h3>¿En qué se diferencia archivist de Komga, Kavita o Jellyfin?</h3> <p>archivist lee y reproduce en la misma biblioteca; Komga y Kavita están hechos para leer y Jellyfin, para video. El manga y el anime de una misma historia son una sola obra, con un solo lugar para seguir. Además tiene una API y un servidor MCP para tus herramientas, y la interfaz está en castellano.</p></li>
+      <li><h3>¿Cada persona de la casa puede tener su propio progreso?</h3> <p>Sí, archivist tiene un perfil para cada persona de la casa, que se elige al entrar, como en un servicio de streaming. Cada perfil tiene su avatar, su «seguir» y su catálogo para el celular.</p></li>
+      <li><h3>¿La aplicación está en castellano?</h3> <p>Sí, la interfaz de archivist está en castellano. La documentación de la API está en inglés, y el README tiene su versión en castellano, el LEEME.</p></li>
+      <li><h3>¿Qué necesito para correr archivist?</h3> <p>archivist corre en tu propia máquina, con Docker o desde el código con Node 22 o más nuevo, ffmpeg y <span class="sin-corte">poppler-utils</span>. Le indicás la carpeta donde están tus archivos, escucha en el puerto 8780 y lo abrís desde el navegador, en tu red.</p></li>
+      <li><h3>¿archivist manda mis archivos o lo que leo a algún lado?</h3> <p>archivist no tiene cuenta, nube ni telemetría, y tal como viene no sale nada de tu servidor. Si activás las portadas y los datos, el servidor manda el título y el año de la obra a TMDB o a AniList. Si activás el asistente de lectura, cada pregunta va al modelo que elegiste con el título de la obra y el texto de la página en pantalla y de las dos anteriores.</p></li>
+      <li><h3>¿archivist es gratis?</h3> <p>Sí, archivist es gratis y de código abierto, con licencia MIT. Lo hace Legios, un pequeño estudio de software de Rosario, Argentina, que hace herramientas open source, fundado por Sol Soletti y Valentín Torassa Colombero.</p></li>
+    </ul>
   </div>
 </section>
 
