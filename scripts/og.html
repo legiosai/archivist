@@ -1,0 +1,56 @@
+<!doctype html>
+<!--
+  The share image, 1200×630: the words on the left and the shelf on the right. The mark, the
+  landing's headline and the sentence under it, and beside them the app in its frame, three
+  covers a row, cut by the frame's lower edge.
+
+  It is not a page of the site. scripts/og.mjs serves docs/ on this machine, opens this file
+  in headless Chrome once for each language (?lang=en, ?lang=es) and saves docs/img/og.png and
+  docs/img/og-es.png. The headline and the sentence are the landing's own h1 and .bajada, read
+  from the page, and the shelf is the demo the landing shows (docs/demo). The values are the
+  ones in docs/landing.css.
+
+  The covers are the demo's drawn ones. The works' own covers are linked from other sites and
+  are not ours to copy into a picture in this repository, so og.mjs keeps Chrome from
+  reaching any other host and the demo falls back to its drawings.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>archivist</title>
+<style>
+@font-face { font-family: "Geist"; src: url("/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Fraunces"; src: url("/fonts/fraunces-latin-opsz-normal.woff2") format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 630px; overflow: hidden; }
+body { display: grid; grid-template-columns: 488px 516px; justify-content: space-between; align-items: center; padding: 0 72px; background: #000000; color: #ffffff; font-family: "Geist", sans-serif; -webkit-font-smoothing: antialiased; }
+.marca { position: absolute; top: 60px; left: 72px; display: flex; align-items: center; gap: 16px; font-size: 32px; font-weight: 600; line-height: 40px; letter-spacing: -0.02em; }
+.marca i { width: 22px; height: 31px; background: #e8b04a; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%); }
+h1 { font-family: "Fraunces", Georgia, serif; font-size: 44px; font-weight: 500; line-height: 1.06; letter-spacing: -0.012em; font-optical-sizing: auto; text-wrap: balance; }
+.bajada { margin-top: 21px; color: #a1a1a1; font-size: 22px; line-height: 32px; text-wrap: balance; }
+.sin-corte { white-space: nowrap; }
+/* The app in its frame, as on the landing. The frame's line and round corners are drawn over
+   the app, with the page's black outside them, and the app is not clipped: Chrome rounds a
+   clipped frame's corners in two ways, and two runs gave two files. */
+.marco { --s: 0.74; position: relative; height: 466px; background: #09090c; }
+.marco::after { content: ""; position: absolute; inset: 0; border: 1px solid #262626; border-radius: 10px; box-shadow: 0 0 0 8px #000000; }
+.marco iframe { display: block; width: calc(100% / var(--s)); height: calc(100% / var(--s)); border: 0; transform: scale(var(--s)); transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<div class="marca"><i></i><span>archivist</span></div>
+<div><h1 id="title"></h1><p class="bajada" id="lead"></p></div>
+<div class="marco"><iframe id="shelf" title=""></iframe></div>
+<script>
+const lang = new URLSearchParams(location.search).get("lang") === "es" ? "es" : "en";
+document.documentElement.lang = lang;
+(async () => {
+  const landing = await (await fetch(lang === "es" ? "/es/index.html" : "/index.html")).text();
+  const page = new DOMParser().parseFromString(landing, "text/html");
+  document.getElementById("title").innerHTML = page.querySelector("h1").innerHTML;
+  document.getElementById("lead").innerHTML = page.querySelector(".bajada").innerHTML;
+  document.getElementById("shelf").src = "/demo/?crop=grid#/todo";   // the landing's own opening shot
+})();
+</script>
+</body>
+</html>
