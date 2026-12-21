@@ -1,0 +1,49 @@
+name: Dependencies
+
+# Known vulnerabilities in the lockfiles, checked with OSV-Scanner. The weekly run
+# catches advisories published against dependencies that did not change. The database
+# is downloaded and matched here, so the dependency list is not sent anywhere.
+#
+# To accept a finding for a while, add it to osv-scanner.toml with a reason and an
+# ignoreUntil date.
+on:
+  push:
+    branches: [main]
+    paths: &manifests
+      - "**/package-lock.json"
+      - "**/pnpm-lock.yaml"
+      - "**/requirements*.txt"
+      - "**/Cargo.lock"
+      - "osv-scanner.toml"
+      - ".github/workflows/dependencies.yml"
+  pull_request:
+    paths: *manifests
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependencies-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  osv-scanner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install OSV-Scanner
+        env:
+          VERSION: v2.8.0
+          SHA256: 8ef2f8645e489d8801cfa658c6e7baca2a51e8972170a09e80bedd4ccb768494
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/osv-scanner" "https://github.com/google/osv-scanner/releases/download/$VERSION/osv-scanner_linux_amd64"
+          echo "$SHA256  $RUNNER_TEMP/osv-scanner" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+      - name: Scan the lockfiles
+        run: '"$RUNNER_TEMP/osv-scanner" scan source --recursive --offline-vulnerabilities --download-offline-databases .'
