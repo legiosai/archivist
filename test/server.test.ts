@@ -1,5 +1,5 @@
 import { existsSync, mkdtempSync, readFileSync } from "node:fs";
-import type { AddressInfo } from "node:net";
+import { connect, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -21,6 +21,19 @@ async function start(files: Record<string, string | Buffer>, token: string | nul
     ...init, headers: { authorization: `Bearer ${TOKEN}`, "content-type": "application/json", ...(init.headers ?? {}) },
   });
   return { base, api, library };
+}
+
+/** The status line of a request written by hand, for targets fetch() would not send. */
+function raw(base: string, target: string, headers: Record<string, string> = {}): Promise<string> {
+  const { hostname, port, host } = new URL(base);
+  return new Promise((resolve, reject) => {
+    let out = "";
+    const socket = connect(Number(port), hostname, () => {
+      const lines = Object.entries({ host, connection: "close", ...headers }).map(([k, v]) => `${k}: ${v}\r\n`).join("");
+      socket.write(`GET ${target} HTTP/1.1\r\n${lines}\r\n`);
+    });
+    socket.setEncoding("utf8").on("data", (d) => { out += d; }).on("end", () => resolve(out.split("\r\n")[0]!)).on("error", reject);
+  });
 }
 
 afterEach(async () => {
@@ -86,6 +99,13 @@ describe("server", () => {
     expect((await fetch(`${base}/api/v1/works`, { headers: { ...from("198.51.100.9"), authorization: `Bearer ${TOKEN}` } })).status).toBe(200);
     for (let i = 0; i < 10; i++) await fetch(`${base}/api/v1/works`, { headers: { ...from("198.51.100.10"), authorization: "Bearer nope" } });
     expect((await fetch(`${base}/api/v1/works`, { headers: from("198.51.100.10") })).status).toBe(429);
+  });
+
+  it("answers 400 to a malformed URL", async () => {
+    const { base } = await start(LIB);
+    expect(await raw(base, "//")).toBe("HTTP/1.1 400 Bad Request");
+    expect(await raw(base, "http://[")).toBe("HTTP/1.1 400 Bad Request");
+    expect((await fetch(`${base}/api/v1/health`)).status).toBe(200);
   });
 
   it("sends the hardening headers, and HSTS only over https", async () => {

@@ -944,10 +944,11 @@ export function createApp(cfg: Config, options: { fetch?: typeof fetch } = {}): 
   }
 
   const server = createServer(async (req, res) => {
-    const url = new URL(req.url ?? "/", "http://archivist");
     const client = clientOf(req, proxies);
     hardenHeaders(res, client.https);
     try {
+      const url = URL.parse(req.url ?? "/", "http://archivist");
+      if (!url) throw new HttpError(400, "malformed URL");
       if (!fromTrusted(req) && limiter.blocked(client.ip)) {
         res.setHeader("retry-after", "900");
         throw new HttpError(429, "too many failed attempts; try again later");
