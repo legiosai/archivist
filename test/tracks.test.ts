@@ -84,8 +84,8 @@ describe("audio and subtitle tracks", () => {
     app.store.addProfile("Sol");
     const url = `${base}/api/v1/works/video/dark/tracks`;
     expect(await (await fetch(url)).json()).toEqual({ choice: null });
-    await fetch(url, { method: "PUT", body: JSON.stringify({ audio: { lang: "jpn", n: 1 }, subtitle: { lang: "spa", label: null } }) });
-    await fetch(`${url}?profile=sol`, { method: "PUT", body: JSON.stringify({ audio: { lang: "spa", n: 0 }, subtitle: "off" }) });
+    await fetch(url, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ audio: { lang: "jpn", n: 1 }, subtitle: { lang: "spa", label: null } }) });
+    await fetch(`${url}?profile=sol`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ audio: { lang: "spa", n: 0 }, subtitle: "off" }) });
     expect((await (await fetch(url)).json()).choice).toEqual({ audio: { lang: "jpn", n: 1 }, subtitle: { lang: "spa", label: null } });
     expect((await (await fetch(`${url}?profile=sol`)).json()).choice).toEqual({ audio: { lang: "spa", n: 0 }, subtitle: "off" });
   });

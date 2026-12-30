@@ -8,6 +8,7 @@ import { createApp, type App } from "../src/server.ts";
 import { PNG, makeZip, tempLibrary } from "./helpers.ts";
 
 const TOKEN = "s3cret-token-for-tests";
+const JSON_TYPE = { "content-type": "application/json" };
 let app: App | null = null;
 
 async function start(files: Record<string, string | Buffer>, token: string | null = TOKEN, trusted = "") {
@@ -51,8 +52,8 @@ describe("server", () => {
     const { base } = await start(LIB);
     expect((await fetch(`${base}/api/v1/health`)).status).toBe(200);
     expect((await fetch(`${base}/api/v1/works`)).status).toBe(401);
-    expect((await fetch(`${base}/api/v1/login`, { method: "POST", body: JSON.stringify({ token: "nope" }) })).status).toBe(401);
-    const login = await fetch(`${base}/api/v1/login`, { method: "POST", body: JSON.stringify({ token: TOKEN }) });
+    expect((await fetch(`${base}/api/v1/login`, { method: "POST", headers: JSON_TYPE, body: JSON.stringify({ token: "nope" }) })).status).toBe(401);
+    const login = await fetch(`${base}/api/v1/login`, { method: "POST", headers: JSON_TYPE, body: JSON.stringify({ token: TOKEN }) });
     const setCookie = login.headers.get("set-cookie")!;
     const cookie = setCookie.split(";")[0]!;
     expect(cookie).toMatch(/^archivist_session=/);
@@ -70,7 +71,7 @@ describe("server", () => {
     expect((await fetch(`${base}/api/v1/works`, { headers: tunnel })).status).toBe(401);  // the internet
     expect(await (await fetch(`${base}/api/v1/health`, { headers: tunnel })).json()).toMatchObject({ open: false });
 
-    const login = await fetch(`${base}/api/v1/login`, { method: "POST", headers: tunnel, body: JSON.stringify({ token: TOKEN }) });
+    const login = await fetch(`${base}/api/v1/login`, { method: "POST", headers: { ...tunnel, ...JSON_TYPE }, body: JSON.stringify({ token: TOKEN }) });
     const setCookie = login.headers.get("set-cookie")!;
     expect(setCookie).toContain("Secure");
     const cookie = setCookie.split(";")[0]!;
@@ -90,10 +91,10 @@ describe("server", () => {
     const { base } = await start(LIB);
     const from = (ip: string) => ({ "cf-connecting-ip": ip });
     for (let i = 0; i < 10; i++) {
-      const r = await fetch(`${base}/api/v1/login`, { method: "POST", headers: from("198.51.100.8"), body: JSON.stringify({ token: "nope" }) });
+      const r = await fetch(`${base}/api/v1/login`, { method: "POST", headers: { ...from("198.51.100.8"), ...JSON_TYPE }, body: JSON.stringify({ token: "nope" }) });
       expect(r.status).toBe(401);
     }
-    const right = await fetch(`${base}/api/v1/login`, { method: "POST", headers: from("198.51.100.8"), body: JSON.stringify({ token: TOKEN }) });
+    const right = await fetch(`${base}/api/v1/login`, { method: "POST", headers: { ...from("198.51.100.8"), ...JSON_TYPE }, body: JSON.stringify({ token: TOKEN }) });
     expect(right.status).toBe(429);                            // even the right token, until the window ends
     expect(right.headers.get("retry-after")).toBe("900");
     expect((await fetch(`${base}/api/v1/works`, { headers: { ...from("198.51.100.9"), authorization: `Bearer ${TOKEN}` } })).status).toBe(200);
@@ -215,6 +216,35 @@ describe("server", () => {
     expect(exe.status).toBe(400);
     const cross = await api("/api/v1/rescan", { method: "POST", headers: { origin: "http://evil.example" } });
     expect(cross.status).toBe(403);
+  });
+
+  it("takes writes from its own pages and from tools, on a trusted network and without a token too", async () => {
+    for (const [token, trusted] of [[TOKEN, "loopback"], [null, ""]] as const) {
+      const { base } = await start(LIB, token, trusted);
+      const rescan = (headers: Record<string, string>) => fetch(`${base}/api/v1/rescan`, { method: "POST", headers }).then((r) => r.status);
+      expect(await rescan({})).toBe(200);                                 // a tool: no Origin
+      expect(await rescan({ origin: base })).toBe(200);                   // the UI
+      expect(await rescan({ origin: "http://other.example" })).toBe(403);
+      expect(await rescan({ origin: "null" })).toBe(403);
+      const rpc = (headers: Record<string, string>) => fetch(`${base}/mcp`, { method: "POST", headers: { ...JSON_TYPE, ...headers },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }) }).then((r) => r.status);
+      expect(await rpc({})).toBe(200);
+      expect(await rpc({ origin: "http://other.example" })).toBe(403);
+      expect((await fetch(`${base}/api/v1/works`, { headers: { origin: "http://other.example" } })).status).toBe(200);   // a read
+      await app!.close();
+      app = null;
+    }
+  });
+
+  it("asks for a JSON content type on a JSON body", async () => {
+    const { base } = await start(LIB, TOKEN, "loopback");
+    const save = (type: string) => fetch(`${base}/api/v1/progress/pages/berserk/v01`, { method: "PUT",
+      headers: { "content-type": type }, body: JSON.stringify({ position: 1, total: 3 }) }).then((r) => r.status);
+    expect(await save("application/json")).toBe(200);
+    expect(await save("application/json; charset=utf-8")).toBe(200);
+    expect(await save("text/plain")).toBe(415);
+    expect(await save("application/x-www-form-urlencoded")).toBe(415);
+    expect(await save("application/jsonp")).toBe(415);
   });
 
   it("lets trusted networks in without the token, and only by the socket address", async () => {

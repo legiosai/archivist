@@ -96,6 +96,9 @@ export function langOfFile(name: string): string | null {
 }
 
 async function readJson(req: IncomingMessage, limit = 64 * 1024): Promise<Record<string, unknown>> {
+  if (!/^application\/json\s*(;|$)/i.test(req.headers["content-type"] ?? "")) {
+    throw new HttpError(415, "content-type must be application/json");
+  }
   const raw = await readBody(req, limit);
   try {
     const v = JSON.parse(raw || "{}");
@@ -974,7 +977,9 @@ export function createApp(cfg: Config, options: { fetch?: typeof fetch } = {}): 
         if (url.pathname === "/mcp") res.setHeader("www-authenticate", 'Bearer realm="archivist"');
         throw new HttpError(401, "token required");
       }
-      if (req.method !== "GET" && req.method !== "HEAD" && req.headers.origin && cfg.token && !fromTrusted(req)) {
+      // A browser names the page a write comes from: only this server's own pages may write, on a
+      // trusted network and without a token too. Tools send no Origin.
+      if (req.method !== "GET" && req.method !== "HEAD" && req.headers.origin) {
         const host = req.headers.host ?? "";
         if (!req.headers.origin.endsWith(`//${host}`)) throw new HttpError(403, "cross-site request refused");
       }

@@ -27,6 +27,9 @@ Ids: a work is `<kind>/<slug>` (`pages/berserk`, `video/dark`); a unit is a key 
 After 10 wrong tokens in 15 minutes from one address, that address gets `429` with
 `Retry-After` until the window ends.
 
+A JSON body needs `Content-Type: application/json` (`415` otherwise). A write that carries an
+`Origin` header, as browsers send, is refused with `403` unless it is this server's own.
+
 ## Works
 
 | | |
