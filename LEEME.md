@@ -128,8 +128,9 @@ Ponelo detrás de un proxy inverso con TLS (un Cloudflare Tunnel, Caddy, nginx).
 archivist reconoce una solicitud que pasó por el proxy (trae `CF-Connecting-IP`,
 `X-Forwarded-For` o `Forwarded`; la IP del cliente se lee solo si viene de un
 proxy de `ARCHIVIST_PROXIES`, loopback por defecto, como en Docker con
-`172.17.0.0/16`) y entonces: nunca la
-trata como red de confianza, registra cada token equivocado con la IP real
+`172.17.0.0/16`) y entonces: nunca la trata como red de confianza, manda a HTTPS
+a quien entra por HTTP (el proxy tiene que mandar `X-Forwarded-Proto`;
+Cloudflare y Caddy lo hacen), registra cada token equivocado con la IP real
 (`archivist: auth failure from <ip>`, para fail2ban o CrowdSec), responde 429
 después de 10 intentos fallidos en 15 minutos, marca la cookie de sesión como
 `Secure`, manda HSTS y deja el video en casa salvo con

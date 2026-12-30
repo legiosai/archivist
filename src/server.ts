@@ -949,12 +949,18 @@ export function createApp(cfg: Config, options: { fetch?: typeof fetch } = {}): 
     try {
       const url = URL.parse(req.url ?? "/", "http://archivist");
       if (!url) throw new HttpError(400, "malformed URL");
+      const routed = url.pathname.startsWith("/api/") || url.pathname === "/opds" || url.pathname.startsWith("/opds/")
+        || url.pathname === "/mcp" || url.pathname === "/llms.txt";
+      if (client.plainHttp) {
+        if (routed || !req.headers.host || (req.method !== "GET" && req.method !== "HEAD")) throw new HttpError(403, "use https");
+        res.writeHead(301, { location: `https://${req.headers.host}${url.pathname}${url.search}`, "cache-control": "no-store" });
+        res.end();
+        return;
+      }
       if (!fromTrusted(req) && limiter.blocked(client.ip)) {
         res.setHeader("retry-after", "900");
         throw new HttpError(429, "too many failed attempts; try again later");
       }
-      const routed = url.pathname.startsWith("/api/") || url.pathname === "/opds" || url.pathname.startsWith("/opds/")
-        || url.pathname === "/mcp" || url.pathname === "/llms.txt";
       if (!routed) {
         if (req.method !== "GET" && req.method !== "HEAD") throw new HttpError(405, "method not allowed");
         serveWeb(req, res, url.pathname);

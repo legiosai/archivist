@@ -7,6 +7,9 @@
  *   private address that `lan` would trust — the header is what gives both away.
  * - Its client is the address in that header only when the socket is a known proxy
  *   (ARCHIVIST_PROXIES, loopback by default); otherwise anyone could pick their own address.
+ * - When that proxy says the visitor came over plain HTTP, pages answer with a redirect to HTTPS
+ *   and everything else is refused, before any credential is read. A proxy that does not say
+ *   (no X-Forwarded-Proto or CF-Visitor) is served as it is.
  * - Failed logins and wrong tokens are counted per client: past MAX_FAILURES in WINDOW_MS the
  *   client gets 429 until the window ends, and every failure is logged in one line that a log
  *   watcher (CrowdSec) can turn into a ban at the edge.
@@ -27,6 +30,8 @@ export interface Client {
   ip: string;
   proxied: boolean;
   https: boolean;
+  /** A known proxy said the visitor's connection is plain HTTP. */
+  plainHttp: boolean;
 }
 
 function firstForwarded(v: string | string[] | undefined): string | undefined {
@@ -45,12 +50,15 @@ export function clientOf(req: IncomingMessage, proxies: BlockList = LOOPBACK): C
   const proxied = h["cf-connecting-ip"] !== undefined || h["x-forwarded-for"] !== undefined || h.forwarded !== undefined;
   const viaProxy = proxied && isTrusted(proxies, socket);
   const forwarded = viaProxy ? firstForwarded(h["cf-connecting-ip"]) ?? firstForwarded(h["x-forwarded-for"]) : undefined;
-  const proto = String(h["x-forwarded-proto"] ?? "");
+  // Through a chain of proxies the first value is the visitor's own connection.
+  const proto = String(h["x-forwarded-proto"] ?? "").split(",")[0]!.trim().toLowerCase();
   const visitor = String(h["cf-visitor"] ?? "");
+  const https = viaProxy && (proto === "https" || visitor.includes('"https"'));
   return {
     ip: forwarded ?? socket,
     proxied,
-    https: viaProxy && (proto === "https" || visitor.includes('"https"')),
+    https,
+    plainHttp: viaProxy && !https && (proto === "http" || visitor.includes('"http"')),
   };
 }
 

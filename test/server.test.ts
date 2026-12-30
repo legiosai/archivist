@@ -108,6 +108,35 @@ describe("server", () => {
     expect((await fetch(`${base}/api/v1/health`)).status).toBe(200);
   });
 
+  it("sends a visitor on plain http through the proxy to https", async () => {
+    const { base } = await start(LIB, TOKEN, "loopback");
+    const ask = (path: string, headers: Record<string, string>, method = "GET") =>
+      fetch(base + path, { method, headers: { "cf-connecting-ip": "198.51.100.12", ...headers }, redirect: "manual" });
+    const host = new URL(base).host;
+    const saysHttp: Record<string, string>[] = [{ "x-forwarded-proto": "http" }, { "cf-visitor": '{"scheme":"http"}' }, { "x-forwarded-proto": "http, https" }];
+    for (const plain of saysHttp) {
+      const page = await ask("/leer/pages/berserk?p=2", plain);
+      expect(page.status).toBe(301);
+      expect(page.headers.get("location")).toBe(`https://${host}/leer/pages/berserk?p=2`);
+      expect((await ask("/", plain, "HEAD")).status).toBe(301);
+      expect((await ask("/", plain, "POST")).status).toBe(403);
+      // Refused whatever the credentials are: they are not looked at, and not counted.
+      for (let i = 0; i < 4; i++) expect((await ask("/api/v1/works", { ...plain, authorization: "Bearer nope" })).status).toBe(403);
+      expect((await ask("/api/v1/works", { ...plain, authorization: `Bearer ${TOKEN}` })).status).toBe(403);
+      expect((await ask("/opds", plain)).status).toBe(403);
+      expect((await ask("/mcp", plain, "POST")).status).toBe(403);
+    }
+    const right = { authorization: `Bearer ${TOKEN}` };
+    expect((await ask("/api/v1/works", { ...right, "x-forwarded-proto": "https" })).status).toBe(200);
+    expect((await ask("/api/v1/works", { ...right, "x-forwarded-proto": "https, http" })).status).toBe(200);
+    expect((await ask("/api/v1/works", { ...right, "x-forwarded-proto": "http", "cf-visitor": '{"scheme":"https"}' })).status).toBe(200);
+    expect((await ask("/api/v1/works", right)).status).toBe(200);              // a proxy that does not say
+    // At home there is no proxy: http is how it works, whatever a client writes in the header.
+    expect((await fetch(`${base}/api/v1/works`)).status).toBe(200);
+    expect((await fetch(`${base}/api/v1/works`, { headers: { "x-forwarded-proto": "http" } })).status).toBe(200);
+    expect((await fetch(`${base}/`)).status).toBe(200);
+  });
+
   it("sends the hardening headers, and HSTS only over https", async () => {
     const { base } = await start(LIB);
     const plain = await fetch(`${base}/api/v1/health`);

@@ -148,7 +148,8 @@ Tools: `search_library`, `list_works`, `get_work`, `get_progress`, `set_progress
 Put it behind a reverse proxy that terminates TLS (a Cloudflare Tunnel, Caddy, nginx). archivist
 notices a proxied request (it carries `CF-Connecting-IP`, `X-Forwarded-For` or `Forwarded`; the
 client's address is read from a proxy listed in `ARCHIVIST_PROXIES`, loopback by default) and
-then: never treats it as a trusted network, logs
+then: never treats it as a trusted network, sends a visitor on plain HTTP to HTTPS (have the proxy
+send `X-Forwarded-Proto`; Cloudflare and Caddy do), logs
 each wrong token with the real client address (`archivist: auth failure from <ip>`, for
 fail2ban or CrowdSec), answers 429 after 10 wrong tokens in 15 minutes, marks the session cookie
 `Secure`, sends HSTS, and keeps video at home unless `ARCHIVIST_PROXIED_VIDEO=on`. Reading,

@@ -157,17 +157,24 @@ describe("who is asking", () => {
   it("reads the real address only from a known proxy, and never trusts a forwarded request", () => {
     // cloudflared on this machine
     expect(clientOf(req("127.0.0.1", { "cf-connecting-ip": "198.51.100.7", "cf-visitor": '{"scheme":"https"}' })))
-      .toEqual({ ip: "198.51.100.7", proxied: true, https: true });
+      .toEqual({ ip: "198.51.100.7", proxied: true, https: true, plainHttp: false });
     // a proxy in Docker, declared in ARCHIVIST_PROXIES
     const docker = trustedNetworks("172.17.0.0/16", "ARCHIVIST_PROXIES");
     expect(clientOf(req("::ffff:172.17.0.1", { "x-forwarded-for": "203.0.113.5, 172.17.0.1", "x-forwarded-proto": "https" }), docker))
-      .toEqual({ ip: "203.0.113.5", proxied: true, https: true });
+      .toEqual({ ip: "203.0.113.5", proxied: true, https: true, plainHttp: false });
     // the same proxy, not declared: still not trusted, but its header isn't believed either
     expect(clientOf(req("172.17.0.1", { "x-forwarded-for": "203.0.113.5" })))
-      .toEqual({ ip: "172.17.0.1", proxied: true, https: false });
+      .toEqual({ ip: "172.17.0.1", proxied: true, https: false, plainHttp: false });
     // someone on the LAN making up a header gets nothing for it
     expect(clientOf(req("192.168.100.20", { "x-forwarded-for": "127.0.0.1" }))).toMatchObject({ ip: "192.168.100.20", proxied: true });
-    expect(clientOf(req("192.168.100.20"))).toEqual({ ip: "192.168.100.20", proxied: false, https: false });
+    expect(clientOf(req("192.168.100.20"))).toEqual({ ip: "192.168.100.20", proxied: false, https: false, plainHttp: false });
+  });
+
+  it("knows when a known proxy says the visitor came over plain http", () => {
+    const plain = { "x-forwarded-for": "203.0.113.5", "x-forwarded-proto": "http" };
+    expect(clientOf(req("127.0.0.1", plain))).toMatchObject({ https: false, plainHttp: true });
+    expect(clientOf(req("172.17.0.1", plain))).toMatchObject({ https: false, plainHttp: false });   // not a proxy it knows
+    expect(clientOf(req("127.0.0.1", { "x-forwarded-proto": "http" }))).toMatchObject({ proxied: false, plainHttp: false });
   });
 
   it("knows the names a person at home would type", () => {

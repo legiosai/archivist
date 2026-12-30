@@ -30,6 +30,11 @@ to publish behind a reverse proxy on the same machine.
   network, even with `loopback` or `lan` in the list. Its client is the address
   in that header only when the connection comes from a proxy listed in
   `ARCHIVIST_PROXIES` (loopback by default; the proxy's network in Docker).
+- **HTTPS.** When that proxy says the visitor came over plain HTTP
+  (`X-Forwarded-Proto` or `CF-Visitor`), a page answers with a redirect to
+  HTTPS and everything else gets 403, before any credential is read. A proxy
+  that says nothing is served as it is, so have yours send the header. On your
+  own network, with no proxy, plain HTTP works.
 - **DNS rebinding.** A trusted network only counts under a host name someone at
   home would use (an address, `localhost`, a one-word name, `.ts.net`,
   `.local`, `.lan`, or `ARCHIVIST_HOSTS`); otherwise the token is required.
@@ -86,6 +91,11 @@ ejemplo), que se puede publicar detrás de un proxy inverso en la misma máquina
   como red de confianza, aunque `loopback` o `lan` estén en la lista. Su cliente
   es la IP de ese header solo si la conexión viene de un proxy de
   `ARCHIVIST_PROXIES` (loopback por defecto; la red del proxy en Docker).
+- **HTTPS.** Cuando ese proxy dice que el visitante entró por HTTP
+  (`X-Forwarded-Proto` o `CF-Visitor`), una página responde con una redirección
+  a HTTPS y todo lo demás recibe 403, antes de leer ninguna credencial. Si el
+  proxy no dice nada, se atiende igual: configurá el tuyo para que mande el
+  header. En tu propia red, sin proxy, HTTP funciona.
 - **DNS rebinding.** Una red de confianza solo cuenta con un nombre de host que
   usaría alguien de la casa (una IP, `localhost`, un nombre de una palabra,
   `.ts.net`, `.local`, `.lan` o `ARCHIVIST_HOSTS`); si no, pide el token.
