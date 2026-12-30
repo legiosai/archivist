@@ -50,6 +50,8 @@ to publish behind a reverse proxy on the same machine.
   minutes that address (its /64 in IPv6) gets 429 until the window ends. Feed
   the log to fail2ban or CrowdSec to ban at the edge. A session cookie that
   ended is cleared and does not count.
+- **Files.** One entry of an archive may hold up to 100 MB and its list of
+  entries 16 MB, and a PDF tool that runs for more than a minute is stopped.
 - **Headers.** Content-Security-Policy (`default-src 'self'`, no frames),
   `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy`, and HSTS over HTTPS.
@@ -115,6 +117,8 @@ ejemplo), que se puede publicar detrás de un proxy inverso en la misma máquina
   minutos esa IP (su /64 en IPv6) recibe 429 hasta que termina la ventana. Ese
   registro sirve para que fail2ban o CrowdSec bloqueen en el borde. Una cookie de
   sesión que terminó se borra y no cuenta.
+- **Archivos.** Una entrada de un archivo comprimido puede tener hasta 100 MB y
+  su índice 16 MB, y una herramienta de PDF que tarda más de un minuto se corta.
 - **Headers.** Content-Security-Policy (`default-src 'self'`, sin frames),
   `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy`, y HSTS con HTTPS.

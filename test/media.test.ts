@@ -1,12 +1,12 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { Store, isFinished } from "../src/db.ts";
-import { openPages } from "../src/media/pages.ts";
+import { POPPLER, openPages } from "../src/media/pages.ts";
 import { playsDirectly, prepareArgs, srtToVtt } from "../src/media/video.ts";
-import { readZipEntry, readZipIndex } from "../src/media/zip.ts";
-import { PNG, makeZip, tempLibrary } from "./helpers.ts";
+import { MAX_DIRECTORY_BYTES, MAX_ENTRY_BYTES, readZipEntry, readZipIndex } from "../src/media/zip.ts";
+import { PNG, makePdf, makeZip, tempLibrary } from "./helpers.ts";
 
 describe("zip", () => {
   it("lists entries and reads stored and deflated ones", () => {
@@ -18,6 +18,27 @@ describe("zip", () => {
       expect(idx.map((e) => e.name)).toEqual(["002.png", "001.png", "notes.txt"]);
       expect(readZipEntry(file, idx[2]!).toString()).toBe("hola");
       expect(readZipEntry(file, idx[0]!).equals(PNG)).toBe(true);
+    }
+  });
+
+  it("limits what an entry and the list of entries may take", () => {
+    const dir = mkdtempSync(join(tmpdir(), "zip-"));
+    const file = join(dir, "large.cbz");
+    // Zeros deflate a thousand to one: a small file with more inside than a page can be.
+    const zip = makeZip([["001.png", Buffer.alloc(MAX_ENTRY_BYTES + 1)], ["002.png", PNG]]);
+    expect(zip.length).toBeLessThan(1024 * 1024);
+    zip.writeUInt32LE(10, zip.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02])) + 24);   // whatever size it declares
+    writeFileSync(file, zip);
+    const [large, small] = readZipIndex(file);
+    expect(() => readZipEntry(file, large!)).toThrow(/001\.png: larger than/);
+    expect(readZipEntry(file, small!).equals(PNG)).toBe(true);
+    expect(() => readZipEntry(file, { ...small!, compressedSize: MAX_ENTRY_BYTES + 1 })).toThrow(/002\.png: too large/);
+
+    for (const size of [zip.length + 1, MAX_DIRECTORY_BYTES + 1]) {
+      const bad = Buffer.from(zip);
+      bad.writeUInt32LE(size, bad.length - 22 + 12);
+      writeFileSync(file, bad);
+      expect(() => readZipIndex(file)).toThrow(/central directory is too large/);
     }
   });
 
@@ -41,6 +62,28 @@ describe("pages", () => {
     await expect(cbz.page(3)).rejects.toThrow(RangeError);
     const folder = await openPages(root, { key: "v01", label: "Tomo 1", path: "pages/b/vol 1", format: "images" }, cache);
     expect(folder.count).toBe(2);
+  });
+});
+
+describe("a PDF that never finishes", () => {
+  const { PATH } = process.env;
+  const { timeout } = POPPLER;
+  afterEach(() => {
+    process.env.PATH = PATH;
+    POPPLER.timeout = timeout;
+  });
+
+  it("is an error after a while, not a request that hangs", async () => {
+    const bin = mkdtempSync(join(tmpdir(), "bin-"));
+    writeFileSync(join(bin, "pdfinfo"), "#!/bin/sh\nexec sleep 30\n");
+    chmodSync(join(bin, "pdfinfo"), 0o755);
+    process.env.PATH = `${bin}:${PATH}`;
+    POPPLER.timeout = 200;
+    const root = tempLibrary({ "pages/c/c.pdf": makePdf(["one"]) });
+    const cache = mkdtempSync(join(tmpdir(), "cache-"));
+    const started = Date.now();
+    await expect(openPages(root, { key: "book", label: "C", path: "pages/c/c.pdf", format: "pdf" }, cache)).rejects.toMatchObject({ killed: true });
+    expect(Date.now() - started).toBeLessThan(5000);
   });
 });
 
