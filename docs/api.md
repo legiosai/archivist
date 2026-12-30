@@ -24,8 +24,8 @@ Ids: a work is `<kind>/<slug>` (`pages/berserk`, `video/dark`); a unit is a key 
 | `GET /api/v1/sessions` | Open sessions: `created_at, last_seen, ip, agent`. |
 | `DELETE /api/v1/sessions` | Ends them all. |
 
-After 10 wrong tokens in 15 minutes from one address, that address gets `429` with
-`Retry-After` until the window ends.
+After 10 wrong tokens in 15 minutes from one address (one `/64` in IPv6), that address gets `429`
+with `Retry-After` until the window ends. A session that ended is a `401` and nothing more.
 
 A JSON body needs `Content-Type: application/json` (`415` otherwise). A write that carries an
 `Origin` header, as browsers send, is refused with `403` unless it is this server's own.

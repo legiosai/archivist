@@ -47,8 +47,9 @@ to publish behind a reverse proxy on the same machine.
   `application/json`.
 - **Guessing.** Every wrong token is logged with the client's real address
   (`archivist: auth failure from <ip> on <path> (<n>)`), and after 10 in 15
-  minutes that address gets 429 until the window ends. Feed the log to fail2ban
-  or CrowdSec to ban at the edge.
+  minutes that address (its /64 in IPv6) gets 429 until the window ends. Feed
+  the log to fail2ban or CrowdSec to ban at the edge. A session cookie that
+  ended is cleared and does not count.
 - **Headers.** Content-Security-Policy (`default-src 'self'`, no frames),
   `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy`, and HSTS over HTTPS.
@@ -111,8 +112,9 @@ ejemplo), que se puede publicar detrás de un proxy inverso en la misma máquina
   `application/json`.
 - **Adivinar.** Cada token equivocado queda registrado con la IP real
   (`archivist: auth failure from <ip> on <path> (<n>)`), y después de 10 en 15
-  minutos esa IP recibe 429 hasta que termina la ventana. Ese registro sirve
-  para que fail2ban o CrowdSec bloqueen en el borde.
+  minutos esa IP (su /64 en IPv6) recibe 429 hasta que termina la ventana. Ese
+  registro sirve para que fail2ban o CrowdSec bloqueen en el borde. Una cookie de
+  sesión que terminó se borra y no cuenta.
 - **Headers.** Content-Security-Policy (`default-src 'self'`, sin frames),
   `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy`, y HSTS con HTTPS.

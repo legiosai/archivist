@@ -10,9 +10,10 @@
  * - When that proxy says the visitor came over plain HTTP, pages answer with a redirect to HTTPS
  *   and everything else is refused, before any credential is read. A proxy that does not say
  *   (no X-Forwarded-Proto or CF-Visitor) is served as it is.
- * - Failed logins and wrong tokens are counted per client: past MAX_FAILURES in WINDOW_MS the
- *   client gets 429 until the window ends, and every failure is logged in one line that a log
- *   watcher (CrowdSec) can turn into a ban at the edge.
+ * - Failed logins and wrong tokens are counted per client (IPv6 per /64, since one host usually
+ *   holds a whole one): past MAX_FAILURES in WINDOW_MS the client gets 429 until the window ends,
+ *   and every failure is logged in one line that a log watcher (CrowdSec) can turn into a ban at
+ *   the edge.
  * - A trusted network only counts when the request names this server the way a person at home
  *   would (an address, "localhost", "valensrv", a Tailscale or .local name, or ARCHIVIST_HOSTS).
  *   Otherwise a web page on any site could point its own domain at a LAN address (DNS
@@ -75,27 +76,45 @@ export function localHost(header: string | undefined, extra: string[] = []): boo
   return LOCAL_SUFFIXES.some((s) => host.endsWith(s));
 }
 
+/** What failures count against: the address, or the /64 it is in for IPv6. */
+export function limitKey(address: string): string {
+  const bare = address.split("%")[0]!.toLowerCase();
+  if (isIP(bare) !== 6) return bare;
+  if (bare.startsWith("::ffff:") && isIP(bare.slice(7)) === 4) return bare.slice(7);
+  const [head = "", tail] = bare.split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const groups = tail === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+}
+
 export class FailureLimiter {
   private readonly hits = new Map<string, { count: number; until: number }>();
   private readonly max: number;
   private readonly windowMs: number;
+  private nextSweep = 0;
 
   constructor(max = MAX_FAILURES, windowMs = WINDOW_MS) {
     this.max = max;
     this.windowMs = windowMs;
   }
 
+  /** How many clients are being counted. */
+  get size(): number {
+    return this.hits.size;
+  }
+
   blocked(ip: string, now = Date.now()): boolean {
-    const h = this.hits.get(ip);
-    if (!h) return false;
-    if (now > h.until) { this.hits.delete(ip); return false; }
-    return h.count >= this.max;
+    const h = this.hits.get(limitKey(ip));
+    return !!h && now <= h.until && h.count >= this.max;
   }
 
   fail(ip: string, now = Date.now()): number {
-    const h = this.hits.get(ip);
+    this.sweep(now);
+    const key = limitKey(ip);
+    const h = this.hits.get(key);
     if (!h || now > h.until) {
-      this.hits.set(ip, { count: 1, until: now + this.windowMs });
+      this.hits.set(key, { count: 1, until: now + this.windowMs });
       return 1;
     }
     h.count += 1;
@@ -103,7 +122,14 @@ export class FailureLimiter {
   }
 
   clear(ip: string): void {
-    this.hits.delete(ip);
+    this.hits.delete(limitKey(ip));
+  }
+
+  /** Forgets clients whose window ended, at most once a minute. */
+  private sweep(now: number): void {
+    if (now < this.nextSweep) return;
+    this.nextSweep = now + 60_000;
+    for (const [key, h] of this.hits) if (now > h.until) this.hits.delete(key);
   }
 }
 

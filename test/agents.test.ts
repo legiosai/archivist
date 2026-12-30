@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { IncomingMessage } from "node:http";
 import { trustedNetworks } from "../src/config.ts";
-import { clientOf, localHost } from "../src/security.ts";
+import { FailureLimiter, clientOf, limitKey, localHost } from "../src/security.ts";
 import type { Work } from "../src/library/scan.ts";
 import { toolNames } from "../src/mcp.ts";
 import { openapi } from "../src/openapi.ts";
@@ -175,6 +175,31 @@ describe("who is asking", () => {
     expect(clientOf(req("127.0.0.1", plain))).toMatchObject({ https: false, plainHttp: true });
     expect(clientOf(req("172.17.0.1", plain))).toMatchObject({ https: false, plainHttp: false });   // not a proxy it knows
     expect(clientOf(req("127.0.0.1", { "x-forwarded-proto": "http" }))).toMatchObject({ proxied: false, plainHttp: false });
+  });
+
+  it("counts an IPv6 client by its /64, and IPv4 by address", () => {
+    expect(limitKey("2001:db8:0:1::1")).toBe(limitKey("2001:DB8:0:1:ffff:0:0:9"));
+    expect(limitKey("2001:db8::1")).toBe("2001:db8:0:0::/64");
+    expect(limitKey("2001:db8:0:2::1")).not.toBe(limitKey("2001:db8:0:1::1"));
+    expect(limitKey("fe80::1%eth0")).toBe("fe80:0:0:0::/64");
+    expect(limitKey("::ffff:192.0.2.1")).toBe("192.0.2.1");
+    expect(limitKey("192.0.2.2")).toBe("192.0.2.2");
+    expect(limitKey("")).toBe("");
+  });
+
+  it("forgets the clients whose window ended", () => {
+    const limiter = new FailureLimiter(2, 10 * 60_000);
+    for (let i = 0; i < 50; i++) limiter.fail(`198.51.100.${i}`, 0);
+    limiter.fail("203.0.113.1", 6 * 60_000);
+    limiter.fail("203.0.113.1", 6 * 60_000);
+    expect(limiter.size).toBe(51);
+    expect(limiter.blocked("203.0.113.1", 15 * 60_000)).toBe(true);
+    limiter.fail("203.0.113.2", 12 * 60_000);
+    expect(limiter.size).toBe(2);
+    expect(limiter.blocked("203.0.113.1", 15 * 60_000)).toBe(true);
+    expect(limiter.blocked("203.0.113.1", 17 * 60_000)).toBe(false);
+    limiter.clear("203.0.113.2");
+    expect(limiter.size).toBe(1);
   });
 
   it("knows the names a person at home would type", () => {

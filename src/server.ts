@@ -147,6 +147,7 @@ function cookie(req: IncomingMessage, name: string): string | undefined {
 }
 
 const sessionId = (req: IncomingMessage) => cookie(req, SESSION_COOKIE);
+const END_SESSION = `${SESSION_COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`;
 
 export interface App {
   server: Server;
@@ -192,7 +193,8 @@ export function createApp(cfg: Config, options: { fetch?: typeof fetch } = {}): 
     || sameToken(/^Bearer (.+)$/.exec(req.headers.authorization ?? "")?.[1], cfg.token)
     || sameToken(basicPassword(req), cfg.token)
     || store.checkSession(sessionId(req));
-  const presentedCredentials = (req: IncomingMessage) => !!req.headers.authorization || !!sessionId(req);
+  // Only a token can be a guess at the token: a session that ended or was revoked is not one.
+  const presentedToken = (req: IncomingMessage) => /^(Bearer|Basic) /.test(req.headers.authorization ?? "");
   const failed = (req: IncomingMessage, path: string) => {
     const c = clientOf(req, proxies);
     const n = limiter.fail(c.ip);
@@ -400,7 +402,7 @@ export function createApp(cfg: Config, options: { fetch?: typeof fetch } = {}): 
   route("POST", "/api/v1/logout", (req, res) => {
     const id = sessionId(req);
     if (id) store.endSession(id);
-    json(res, 200, { ok: true }, { "set-cookie": `${SESSION_COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0` });
+    json(res, 200, { ok: true }, { "set-cookie": END_SESSION });
   }, true);
 
   route("GET", "/api/v1/sessions", (_q, res) => json(res, 200, { sessions: store.sessions() }));
@@ -972,7 +974,8 @@ export function createApp(cfg: Config, options: { fetch?: typeof fetch } = {}): 
       const hit = match(req.method ?? "GET", url.pathname);
       if (!hit) throw new HttpError(404, "not found");
       if (!hit.open && !authed(req)) {
-        if (presentedCredentials(req)) failed(req, url.pathname);
+        if (presentedToken(req)) failed(req, url.pathname);
+        if (sessionId(req)) res.setHeader("set-cookie", END_SESSION);
         if (url.pathname.startsWith("/opds")) res.setHeader("www-authenticate", 'Basic realm="archivist", charset="UTF-8"');
         if (url.pathname === "/mcp") res.setHeader("www-authenticate", 'Bearer realm="archivist"');
         throw new HttpError(401, "token required");

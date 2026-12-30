@@ -102,6 +102,28 @@ describe("server", () => {
     expect((await fetch(`${base}/api/v1/works`, { headers: from("198.51.100.10") })).status).toBe(429);
   });
 
+  it("counts failures per IPv6 /64, and a session that ended is not one", async () => {
+    const { base } = await start(LIB);
+    const works = (headers: Record<string, string>) => fetch(`${base}/api/v1/works`, { headers });
+    for (let i = 0; i < 10; i++) {
+      expect((await works({ "cf-connecting-ip": `2001:db8:0:1::${i}`, authorization: "Bearer nope" })).status).toBe(401);
+    }
+    const right = { authorization: `Bearer ${TOKEN}` };
+    expect((await works({ "cf-connecting-ip": "2001:db8:0:1:ffff::1", ...right })).status).toBe(429);
+    expect((await works({ "cf-connecting-ip": "2001:db8:0:2::1", ...right })).status).toBe(200);
+
+    const login = await fetch(`${base}/api/v1/login`, { method: "POST", headers: JSON_TYPE, body: JSON.stringify({ token: TOKEN }) });
+    const visitor = { "cf-connecting-ip": "198.51.100.11", cookie: login.headers.get("set-cookie")!.split(";")[0]! };
+    await fetch(`${base}/api/v1/sessions`, { method: "DELETE", headers: visitor });
+    for (let i = 0; i < 12; i++) {
+      const r = await works(visitor);
+      expect(r.status).toBe(401);
+      expect(r.headers.get("set-cookie")).toMatch(/^archivist_session=;.*Max-Age=0$/);
+    }
+    expect((await works({ ...visitor, ...right })).status).toBe(200);
+    expect((await works({ "cf-connecting-ip": "198.51.100.11" })).headers.get("set-cookie")).toBeNull();
+  });
+
   it("answers 400 to a malformed URL", async () => {
     const { base } = await start(LIB);
     expect(await raw(base, "//")).toBe("HTTP/1.1 400 Bad Request");
