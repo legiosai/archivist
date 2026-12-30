@@ -13,6 +13,9 @@ import { readZipEntry, readZipIndex, type ZipEntry } from "./zip.ts";
 
 const run = promisify(execFile);
 
+/** A PDF that keeps poppler busy longer than this gets an error instead of a page. */
+export const POPPLER = { timeout: 60_000, killSignal: "SIGKILL" as const };
+
 export const MIME: Record<string, string> = {
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp",
   ".avif": "image/avif", ".gif": "image/gif",
@@ -60,7 +63,7 @@ function zipSource(file: string): PageSource {
 }
 
 async function pdfSource(file: string, cacheDir: string): Promise<PageSource> {
-  const { stdout } = await run("pdfinfo", [file]);
+  const { stdout } = await run("pdfinfo", [file], POPPLER);
   const count = Number(/^Pages:\s+(\d+)/m.exec(stdout)?.[1] ?? 0);
   const key = createHash("sha1").update(`${file}:${statSync(file).mtimeMs}`).digest("hex").slice(0, 16);
   const dir = join(cacheDir, "pdf", key);
@@ -73,7 +76,7 @@ async function pdfSource(file: string, cacheDir: string): Promise<PageSource> {
         mkdirSync(dir, { recursive: true });
         const tmp = join(dir, `.${n}-${process.pid}`);
         await run("pdftoppm", ["-f", String(n), "-l", String(n), "-r", "130", "-jpeg", "-jpegopt", "quality=85",
-          "-singlefile", file, tmp]);
+          "-singlefile", file, tmp], POPPLER);
         renameSync(`${tmp}.jpg`, out);
       }
       return { data: readFileSync(out), type: "image/jpeg" };
@@ -88,7 +91,7 @@ async function pdfSource(file: string, cacheDir: string): Promise<PageSource> {
 export async function pageText(root: string, unit: Unit, n: number): Promise<string> {
   if (unit.format !== "pdf") throw new Error(`${unit.key} has no text (format ${unit.format})`);
   const { stdout } = await run("pdftotext", ["-f", String(n), "-l", String(n), "-enc", "UTF-8", join(root, unit.path), "-"],
-    { maxBuffer: 4 * 1024 * 1024 });
+    { ...POPPLER, maxBuffer: 4 * 1024 * 1024 });
   return stdout.replace(/\f/g, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 

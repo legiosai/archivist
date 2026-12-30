@@ -188,11 +188,11 @@ describe("posters and metadata through the API", () => {
     expect((await fetch(`${base}/api/v1/works/pages/tintin/meta/search`)).status).toBe(400);
     const found = await (await fetch(`${base}/api/v1/works/video/los-otros/meta/search?q=otros`)).json();
     expect(found.results.map((c: { extId: string }) => c.extId)).toEqual(["movie/1", "movie/2"]);
-    const none = await (await fetch(`${base}/api/v1/works/video/los-otros/meta`, { method: "PUT", body: JSON.stringify({ extId: null }) })).json();
+    const none = await (await fetch(`${base}/api/v1/works/video/los-otros/meta`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ extId: null }) })).json();
     expect(none.details).toMatchObject({ match: "none", overview: null });
     expect(none.poster).toBe("auto");
-    const picked = await (await fetch(`${base}/api/v1/works/video/los-otros/meta`, { method: "PUT", body: JSON.stringify({ extId: "movie/1" }) })).json();
+    const picked = await (await fetch(`${base}/api/v1/works/video/los-otros/meta`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ extId: "movie/1" }) })).json();
     expect(picked.details.match).toBe("owner");
-    expect((await fetch(`${base}/api/v1/works/video/los-otros/meta`, { method: "PUT", body: JSON.stringify({ extId: "anime/1" }) })).status).toBe(400);
+    expect((await fetch(`${base}/api/v1/works/video/los-otros/meta`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ extId: "anime/1" }) })).status).toBe(400);
   });
 });

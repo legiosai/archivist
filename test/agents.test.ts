@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { IncomingMessage } from "node:http";
 import { trustedNetworks } from "../src/config.ts";
-import { clientOf, localHost } from "../src/security.ts";
+import { FailureLimiter, clientOf, limitKey, localHost } from "../src/security.ts";
 import type { Work } from "../src/library/scan.ts";
 import { toolNames } from "../src/mcp.ts";
 import { openapi } from "../src/openapi.ts";
@@ -157,17 +157,49 @@ describe("who is asking", () => {
   it("reads the real address only from a known proxy, and never trusts a forwarded request", () => {
     // cloudflared on this machine
     expect(clientOf(req("127.0.0.1", { "cf-connecting-ip": "198.51.100.7", "cf-visitor": '{"scheme":"https"}' })))
-      .toEqual({ ip: "198.51.100.7", proxied: true, https: true });
+      .toEqual({ ip: "198.51.100.7", proxied: true, https: true, plainHttp: false });
     // a proxy in Docker, declared in ARCHIVIST_PROXIES
     const docker = trustedNetworks("172.17.0.0/16", "ARCHIVIST_PROXIES");
     expect(clientOf(req("::ffff:172.17.0.1", { "x-forwarded-for": "203.0.113.5, 172.17.0.1", "x-forwarded-proto": "https" }), docker))
-      .toEqual({ ip: "203.0.113.5", proxied: true, https: true });
+      .toEqual({ ip: "203.0.113.5", proxied: true, https: true, plainHttp: false });
     // the same proxy, not declared: still not trusted, but its header isn't believed either
     expect(clientOf(req("172.17.0.1", { "x-forwarded-for": "203.0.113.5" })))
-      .toEqual({ ip: "172.17.0.1", proxied: true, https: false });
+      .toEqual({ ip: "172.17.0.1", proxied: true, https: false, plainHttp: false });
     // someone on the LAN making up a header gets nothing for it
     expect(clientOf(req("192.168.100.20", { "x-forwarded-for": "127.0.0.1" }))).toMatchObject({ ip: "192.168.100.20", proxied: true });
-    expect(clientOf(req("192.168.100.20"))).toEqual({ ip: "192.168.100.20", proxied: false, https: false });
+    expect(clientOf(req("192.168.100.20"))).toEqual({ ip: "192.168.100.20", proxied: false, https: false, plainHttp: false });
+  });
+
+  it("knows when a known proxy says the visitor came over plain http", () => {
+    const plain = { "x-forwarded-for": "203.0.113.5", "x-forwarded-proto": "http" };
+    expect(clientOf(req("127.0.0.1", plain))).toMatchObject({ https: false, plainHttp: true });
+    expect(clientOf(req("172.17.0.1", plain))).toMatchObject({ https: false, plainHttp: false });   // not a proxy it knows
+    expect(clientOf(req("127.0.0.1", { "x-forwarded-proto": "http" }))).toMatchObject({ proxied: false, plainHttp: false });
+  });
+
+  it("counts an IPv6 client by its /64, and IPv4 by address", () => {
+    expect(limitKey("2001:db8:0:1::1")).toBe(limitKey("2001:DB8:0:1:ffff:0:0:9"));
+    expect(limitKey("2001:db8::1")).toBe("2001:db8:0:0::/64");
+    expect(limitKey("2001:db8:0:2::1")).not.toBe(limitKey("2001:db8:0:1::1"));
+    expect(limitKey("fe80::1%eth0")).toBe("fe80:0:0:0::/64");
+    expect(limitKey("::ffff:192.0.2.1")).toBe("192.0.2.1");
+    expect(limitKey("192.0.2.2")).toBe("192.0.2.2");
+    expect(limitKey("")).toBe("");
+  });
+
+  it("forgets the clients whose window ended", () => {
+    const limiter = new FailureLimiter(2, 10 * 60_000);
+    for (let i = 0; i < 50; i++) limiter.fail(`198.51.100.${i}`, 0);
+    limiter.fail("203.0.113.1", 6 * 60_000);
+    limiter.fail("203.0.113.1", 6 * 60_000);
+    expect(limiter.size).toBe(51);
+    expect(limiter.blocked("203.0.113.1", 15 * 60_000)).toBe(true);
+    limiter.fail("203.0.113.2", 12 * 60_000);
+    expect(limiter.size).toBe(2);
+    expect(limiter.blocked("203.0.113.1", 15 * 60_000)).toBe(true);
+    expect(limiter.blocked("203.0.113.1", 17 * 60_000)).toBe(false);
+    limiter.clear("203.0.113.2");
+    expect(limiter.size).toBe(1);
   });
 
   it("knows the names a person at home would type", () => {

@@ -30,17 +30,28 @@ to publish behind a reverse proxy on the same machine.
   network, even with `loopback` or `lan` in the list. Its client is the address
   in that header only when the connection comes from a proxy listed in
   `ARCHIVIST_PROXIES` (loopback by default; the proxy's network in Docker).
+- **HTTPS.** When that proxy says the visitor came over plain HTTP
+  (`X-Forwarded-Proto` or `CF-Visitor`), a page answers with a redirect to
+  HTTPS and everything else gets 403, before any credential is read. A proxy
+  that says nothing is served as it is, so have yours send the header. On your
+  own network, with no proxy, plain HTTP works.
 - **DNS rebinding.** A trusted network only counts under a host name someone at
   home would use (an address, `localhost`, a one-word name, `.ts.net`,
   `.local`, `.lan`, or `ARCHIVIST_HOSTS`); otherwise the token is required.
 - **Browser sessions.** Logging in trades the token for a random session id in
   an HttpOnly, SameSite=Strict cookie (`Secure` over HTTPS). The database keeps
   only its hash. Sessions last 90 days from their last use, and Perfiles lists
-  them and ends them all at once. Cross-site writes are refused.
+  them and ends them all at once.
+- **Cross-site writes** are refused by their `Origin`, on a trusted network and
+  without a token too, and a JSON body has to be declared as
+  `application/json`.
 - **Guessing.** Every wrong token is logged with the client's real address
   (`archivist: auth failure from <ip> on <path> (<n>)`), and after 10 in 15
-  minutes that address gets 429 until the window ends. Feed the log to fail2ban
-  or CrowdSec to ban at the edge.
+  minutes that address (its /64 in IPv6) gets 429 until the window ends. Feed
+  the log to fail2ban or CrowdSec to ban at the edge. A session cookie that
+  ended is cleared and does not count.
+- **Files.** One entry of an archive may hold up to 100 MB and its list of
+  entries 16 MB, and a PDF tool that runs for more than a minute is stopped.
 - **Headers.** Content-Security-Policy (`default-src 'self'`, no frames),
   `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy`, and HSTS over HTTPS.
@@ -86,17 +97,28 @@ ejemplo), que se puede publicar detrás de un proxy inverso en la misma máquina
   como red de confianza, aunque `loopback` o `lan` estén en la lista. Su cliente
   es la IP de ese header solo si la conexión viene de un proxy de
   `ARCHIVIST_PROXIES` (loopback por defecto; la red del proxy en Docker).
+- **HTTPS.** Cuando ese proxy dice que el visitante entró por HTTP
+  (`X-Forwarded-Proto` o `CF-Visitor`), una página responde con una redirección
+  a HTTPS y todo lo demás recibe 403, antes de leer ninguna credencial. Si el
+  proxy no dice nada, se atiende igual: configurá el tuyo para que mande el
+  header. En tu propia red, sin proxy, HTTP funciona.
 - **DNS rebinding.** Una red de confianza solo cuenta con un nombre de host que
   usaría alguien de la casa (una IP, `localhost`, un nombre de una palabra,
   `.ts.net`, `.local`, `.lan` o `ARCHIVIST_HOSTS`); si no, pide el token.
 - **Sesiones del navegador.** Al entrar, el token se cambia por un id de sesión
   al azar en una cookie HttpOnly y SameSite=Strict (`Secure` con HTTPS). La base
   guarda solo su hash. Duran 90 días desde el último uso, y en Perfiles se ven y
-  se cierran todas juntas. Las escrituras desde otro sitio se rechazan.
+  se cierran todas juntas.
+- **Las escrituras desde otro sitio** se rechazan por su `Origin`, también en una
+  red de confianza y sin token, y un cuerpo JSON tiene que declararse como
+  `application/json`.
 - **Adivinar.** Cada token equivocado queda registrado con la IP real
   (`archivist: auth failure from <ip> on <path> (<n>)`), y después de 10 en 15
-  minutos esa IP recibe 429 hasta que termina la ventana. Ese registro sirve
-  para que fail2ban o CrowdSec bloqueen en el borde.
+  minutos esa IP (su /64 en IPv6) recibe 429 hasta que termina la ventana. Ese
+  registro sirve para que fail2ban o CrowdSec bloqueen en el borde. Una cookie de
+  sesión que terminó se borra y no cuenta.
+- **Archivos.** Una entrada de un archivo comprimido puede tener hasta 100 MB y
+  su índice 16 MB, y una herramienta de PDF que tarda más de un minuto se corta.
 - **Headers.** Content-Security-Policy (`default-src 'self'`, sin frames),
   `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy`, y HSTS con HTTPS.

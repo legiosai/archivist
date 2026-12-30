@@ -96,6 +96,9 @@ export function langOfFile(name: string): string | null {
 }
 
 async function readJson(req: IncomingMessage, limit = 64 * 1024): Promise<Record<string, unknown>> {
+  if (!/^application\/json\s*(;|$)/i.test(req.headers["content-type"] ?? "")) {
+    throw new HttpError(415, "content-type must be application/json");
+  }
   const raw = await readBody(req, limit);
   try {
     const v = JSON.parse(raw || "{}");
@@ -144,6 +147,7 @@ function cookie(req: IncomingMessage, name: string): string | undefined {
 }
 
 const sessionId = (req: IncomingMessage) => cookie(req, SESSION_COOKIE);
+const END_SESSION = `${SESSION_COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`;
 
 export interface App {
   server: Server;
@@ -189,7 +193,8 @@ export function createApp(cfg: Config, options: { fetch?: typeof fetch } = {}): 
     || sameToken(/^Bearer (.+)$/.exec(req.headers.authorization ?? "")?.[1], cfg.token)
     || sameToken(basicPassword(req), cfg.token)
     || store.checkSession(sessionId(req));
-  const presentedCredentials = (req: IncomingMessage) => !!req.headers.authorization || !!sessionId(req);
+  // Only a token can be a guess at the token: a session that ended or was revoked is not one.
+  const presentedToken = (req: IncomingMessage) => /^(Bearer|Basic) /.test(req.headers.authorization ?? "");
   const failed = (req: IncomingMessage, path: string) => {
     const c = clientOf(req, proxies);
     const n = limiter.fail(c.ip);
@@ -397,7 +402,7 @@ export function createApp(cfg: Config, options: { fetch?: typeof fetch } = {}): 
   route("POST", "/api/v1/logout", (req, res) => {
     const id = sessionId(req);
     if (id) store.endSession(id);
-    json(res, 200, { ok: true }, { "set-cookie": `${SESSION_COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0` });
+    json(res, 200, { ok: true }, { "set-cookie": END_SESSION });
   }, true);
 
   route("GET", "/api/v1/sessions", (_q, res) => json(res, 200, { sessions: store.sessions() }));
@@ -944,16 +949,23 @@ export function createApp(cfg: Config, options: { fetch?: typeof fetch } = {}): 
   }
 
   const server = createServer(async (req, res) => {
-    const url = new URL(req.url ?? "/", "http://archivist");
     const client = clientOf(req, proxies);
     hardenHeaders(res, client.https);
     try {
+      const url = URL.parse(req.url ?? "/", "http://archivist");
+      if (!url) throw new HttpError(400, "malformed URL");
+      const routed = url.pathname.startsWith("/api/") || url.pathname === "/opds" || url.pathname.startsWith("/opds/")
+        || url.pathname === "/mcp" || url.pathname === "/llms.txt";
+      if (client.plainHttp) {
+        if (routed || !req.headers.host || (req.method !== "GET" && req.method !== "HEAD")) throw new HttpError(403, "use https");
+        res.writeHead(301, { location: `https://${req.headers.host}${url.pathname}${url.search}`, "cache-control": "no-store" });
+        res.end();
+        return;
+      }
       if (!fromTrusted(req) && limiter.blocked(client.ip)) {
         res.setHeader("retry-after", "900");
         throw new HttpError(429, "too many failed attempts; try again later");
       }
-      const routed = url.pathname.startsWith("/api/") || url.pathname === "/opds" || url.pathname.startsWith("/opds/")
-        || url.pathname === "/mcp" || url.pathname === "/llms.txt";
       if (!routed) {
         if (req.method !== "GET" && req.method !== "HEAD") throw new HttpError(405, "method not allowed");
         serveWeb(req, res, url.pathname);
@@ -962,12 +974,15 @@ export function createApp(cfg: Config, options: { fetch?: typeof fetch } = {}): 
       const hit = match(req.method ?? "GET", url.pathname);
       if (!hit) throw new HttpError(404, "not found");
       if (!hit.open && !authed(req)) {
-        if (presentedCredentials(req)) failed(req, url.pathname);
+        if (presentedToken(req)) failed(req, url.pathname);
+        if (sessionId(req)) res.setHeader("set-cookie", END_SESSION);
         if (url.pathname.startsWith("/opds")) res.setHeader("www-authenticate", 'Basic realm="archivist", charset="UTF-8"');
         if (url.pathname === "/mcp") res.setHeader("www-authenticate", 'Bearer realm="archivist"');
         throw new HttpError(401, "token required");
       }
-      if (req.method !== "GET" && req.method !== "HEAD" && req.headers.origin && cfg.token && !fromTrusted(req)) {
+      // A browser names the page a write comes from: only this server's own pages may write, on a
+      // trusted network and without a token too. Tools send no Origin.
+      if (req.method !== "GET" && req.method !== "HEAD" && req.headers.origin) {
         const host = req.headers.host ?? "";
         if (!req.headers.origin.endsWith(`//${host}`)) throw new HttpError(403, "cross-site request refused");
       }
